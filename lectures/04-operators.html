@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ৪: অপারেটর ও ইউজার ইনপুট</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<style>
+.prec{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.prec div{display:flex;gap:12px;align-items:center;padding:8px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-family:"JetBrains Mono",monospace}
+.prec div b{min-width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:13px}
+.calc .big{font:700 34px "JetBrains Mono",monospace;color:var(--blue);min-height:50px}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.ops button.on{background:var(--yel);border-color:#c79a00;color:#111}
+</style>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">+−×÷</div>
+  <h1>অপারেটর ও ইউজার ইনপুট</h1>
+  <p>হিসাব-নিকাশ, তুলনা, যুক্তি (and/or/not), সদস্যপদ পরীক্ষা, অপারেটরের অগ্রাধিকার, আর ব্যবহারকারীর কাছ থেকে input() দিয়ে ডেটা নেওয়া।</p>
+  <div class="chips"><span>Arithmetic</span><span>Assignment</span><span>Comparison</span><span>Logical</span><span>Identity</span><span>Membership</span><span>Bitwise</span><span>input()</span></div>
+</header>
+
+<section class="topic" id="arith" data-toc="Arithmetic অপারেটর">
+  <h2>১. Arithmetic (গাণিতিক) অপারেটর</h2>
+  <div class="tbl"><table>
+    <tr><th>অপারেটর</th><th>নাম</th><th>উদাহরণ</th><th>ফল</th></tr>
+    <tr><td><code>+</code></td><td>যোগ</td><td><code>7 + 2</code></td><td>9</td></tr>
+    <tr><td><code>-</code></td><td>বিয়োগ</td><td><code>7 - 2</code></td><td>5</td></tr>
+    <tr><td><code>*</code></td><td>গুণ</td><td><code>7 * 2</code></td><td>14</td></tr>
+    <tr><td><code>/</code></td><td>ভাগ (সবসময় float)</td><td><code>7 / 2</code></td><td>3.5</td></tr>
+    <tr><td><code>//</code></td><td>Floor division (ভাগফলের পূর্ণ অংশ)</td><td><code>7 // 2</code></td><td>3</td></tr>
+    <tr><td><code>%</code></td><td>Modulus (ভাগশেষ)</td><td><code>7 % 2</code></td><td>1</td></tr>
+    <tr><td><code>**</code></td><td>ঘাত (power)</td><td><code>7 ** 2</code></td><td>49</td></tr>
+  </table></div>
+  <div class="tool calc">
+    <b>🧮 অপারেটর ক্যালকুলেটর</b>
+    <div class="row"><input id="ca" type="number" value="17" style="width:110px"><div class="ops" id="cops"></div><input id="cb" type="number" value="5" style="width:110px"></div>
+    <div class="big" id="cres"></div>
+    <div class="res" id="cexp"></div>
+  </div>
+  <div class="callout tip"><b>% এর কাজের ব্যবহার</b>জোড়/বিজোড় চেনা: <code>n % 2 == 0</code> হলে জোড়। শেষ অঙ্ক বের করা: <code>n % 10</code>। সেকেন্ড থেকে মিনিট: <code>s // 60</code> মিনিট, <code>s % 60</code> সেকেন্ড।</div>
+</section>
+
+<section class="topic" id="assign" data-toc="Assignment অপারেটর">
+  <h2>২. Assignment অপারেটর</h2>
+  <div class="tbl"><table>
+    <tr><th>অপারেটর</th><th>উদাহরণ</th><th>সমান</th></tr>
+    <tr><td><code>=</code></td><td><code>x = 5</code></td><td><code>x = 5</code></td></tr>
+    <tr><td><code>+=</code></td><td><code>x += 3</code></td><td><code>x = x + 3</code></td></tr>
+    <tr><td><code>-=</code></td><td><code>x -= 3</code></td><td><code>x = x - 3</code></td></tr>
+    <tr><td><code>*=</code></td><td><code>x *= 3</code></td><td><code>x = x * 3</code></td></tr>
+    <tr><td><code>/=</code> <code>//=</code> <code>%=</code> <code>**=</code></td><td><code>x **= 2</code></td><td><code>x = x ** 2</code></td></tr>
+    <tr><td><code>:=</code> (walrus)</td><td><code>print(n := 10)</code></td><td>মান রেখে সাথে সাথে ব্যবহার</td></tr>
+  </table></div>
+  <div class="viz" data-title="Assignment অপারেটরে মান কিভাবে বদলায়">
+<pre class="viz-src">x = 10
+x += 5
+x *= 2
+x //= 4
+x %= 3
+x **= 3
+print(x)</pre>
+<script type="application/json">[
+{"l":1,"v":{"x":"10"},"n":"x = 10"},
+{"l":2,"v":{"x":"15"},"n":"x = x + 5 → 10 + 5 = <b>15</b>"},
+{"l":3,"v":{"x":"30"},"n":"x = x * 2 → 15 × 2 = <b>30</b>"},
+{"l":4,"v":{"x":"7"},"n":"x = x // 4 → 30 // 4 = <b>7</b> (7.5 এর পূর্ণ অংশ)"},
+{"l":5,"v":{"x":"1"},"n":"x = x % 3 → 7 কে 3 দিয়ে ভাগ করলে ভাগশেষ <b>1</b>"},
+{"l":6,"v":{"x":"1"},"n":"x = x ** 3 → 1³ = <b>1</b>"},
+{"l":7,"o":"1","n":"চূড়ান্ত মান ছাপা হলো।"}
+]</script>
+  </div>
+</section>
+
+<section class="topic" id="compare" data-toc="Comparison ও Logical">
+  <h2>৩. Comparison ও Logical অপারেটর</h2>
+  <div class="grid2">
+    <div><h4>তুলনা (ফল True/False)</h4>
+    <div class="tbl"><table>
+      <tr><th>অপারেটর</th><th>মানে</th></tr>
+      <tr><td><code>==</code></td><td>সমান</td></tr>
+      <tr><td><code>!=</code></td><td>সমান নয়</td></tr>
+      <tr><td><code>&gt;</code> <code>&lt;</code></td><td>বড় / ছোট</td></tr>
+      <tr><td><code>&gt;=</code> <code>&lt;=</code></td><td>বড় বা সমান / ছোট বা সমান</td></tr>
+    </table></div></div>
+    <div><h4>যুক্তি (Logical)</h4>
+    <div class="tbl"><table>
+      <tr><th>অপারেটর</th><th>কখন True</th></tr>
+      <tr><td><code>and</code></td><td>দুটোই True হলে</td></tr>
+      <tr><td><code>or</code></td><td>যেকোনো একটি True হলে</td></tr>
+      <tr><td><code>not</code></td><td>উল্টে দেয়</td></tr>
+    </table></div></div>
+  </div>
+  <pre><code class="py">age = 25
+has_id = True
+print(age &gt;= 18 and has_id)     # True
+print(age &lt; 13 or age &gt; 60)     # False
+print(not has_id)               # False
+print(18 &lt;= age &lt;= 30)          # True  (chained comparison, পাইথনের বিশেষত্ব)</code></pre>
+  <div class="tool">
+    <b>🔌 লজিক গেট সিমুলেটর: A ও B এর মান বদলান</b>
+    <div class="row"><button class="ghost" id="lgA">A = True</button><button class="ghost" id="lgB">B = False</button></div>
+    <div class="res" id="lgres"></div>
+  </div>
+  <div class="callout"><b>Short-circuit</b><code>and</code>-এ প্রথমটি False হলে দ্বিতীয়টি আর দেখা হয় না; <code>or</code>-এ প্রথমটি True হলে দ্বিতীয়টি দেখা হয় না। তাই <code>x != 0 and 10 / x &gt; 1</code> নিরাপদ।</div>
+</section>
+
+<section class="topic" id="identity" data-toc="Identity ও Membership">
+  <h2>৪. Identity, Membership ও Bitwise অপারেটর</h2>
+  <h3>Identity: is / is not</h3>
+  <p><code>==</code> দেখে <b>মান</b> সমান কিনা; <code>is</code> দেখে দুটি একই <b>object</b> (মেমরির একই জায়গা) কিনা।</p>
+  <pre><code class="py">a = [1, 2]
+b = [1, 2]
+c = a
+print(a == b)    # True  (মান একই)
+print(a is b)    # False (আলাদা দুটি লিস্ট)
+print(a is c)    # True  (একই লিস্টের দুটি নাম)
+x = None
+print(x is None) # None চেক করতে সবসময় is ব্যবহার করুন</code></pre>
+  <h3>Membership: in / not in</h3>
+  <pre><code class="py">fruits = ["আম", "কলা"]
+print("আম" in fruits)        # True
+print("লিচু" not in fruits)   # True</code></pre>
+  <h3>Bitwise (বাইনারি স্তরে)</h3>
+  <div class="tbl"><table>
+    <tr><th>অপারেটর</th><th>নাম</th><th>উদাহরণ (6=110, 3=011)</th></tr>
+    <tr><td><code>&amp;</code></td><td>AND</td><td><code>6 &amp; 3</code> = 2 (010)</td></tr>
+    <tr><td><code>|</code></td><td>OR</td><td><code>6 | 3</code> = 7 (111)</td></tr>
+    <tr><td><code>^</code></td><td>XOR</td><td><code>6 ^ 3</code> = 5 (101)</td></tr>
+    <tr><td><code>~</code></td><td>NOT</td><td><code>~6</code> = -7</td></tr>
+    <tr><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td>Shift</td><td><code>6 &lt;&lt; 1</code> = 12, <code>6 &gt;&gt; 1</code> = 3</td></tr>
+  </table></div>
+</section>
+
+<section class="topic" id="precedence" data-toc="অগ্রাধিকার">
+  <h2>৫. অপারেটরের অগ্রাধিকার (Precedence)</h2>
+  <p>এক expression-এ অনেক অপারেটর থাকলে কোনটি আগে হিসাব হবে (উপর থেকে নিচে, উপরেরটি আগে):</p>
+  <div class="prec">
+    <div><b>১</b><code>( )</code> বন্ধনী</div>
+    <div><b>২</b><code>**</code> ঘাত</div>
+    <div><b>৩</b><code>+x -x ~x</code> একক চিহ্ন</div>
+    <div><b>৪</b><code>* / // %</code></div>
+    <div><b>৫</b><code>+ -</code></div>
+    <div><b>৬</b><code>&lt;&lt; &gt;&gt; &amp; ^ |</code></div>
+    <div><b>৭</b><code>== != &gt; &lt; is in</code> তুলনা</div>
+    <div><b>৮</b><code>not</code> → <code>and</code> → <code>or</code></div>
+  </div>
+  <div class="viz" data-title="2 + 3 * 4 ** 2 - (6 // 4) কিভাবে হিসাব হয়">
+<pre class="viz-src">r = 2 + 3 * 4 ** 2 - (6 // 4)
+# ধাপে ধাপে:
+# বন্ধনী  → 2 + 3 * 4 ** 2 - 1
+# ঘাত     → 2 + 3 * 16 - 1
+# গুণ     → 2 + 48 - 1
+# যোগ-বিয়োগ (বাম থেকে) → 49
+print(r)</pre>
+<script type="application/json">[
+{"l":1,"n":"পুরো expression দেখা হচ্ছে। প্রথমে বন্ধনী।"},
+{"l":3,"n":"(6 // 4) = <b>1</b>"},
+{"l":4,"n":"এরপর ঘাত: 4 ** 2 = <b>16</b>"},
+{"l":5,"n":"এরপর গুণ: 3 * 16 = <b>48</b>"},
+{"l":6,"v":{"r":"49"},"n":"শেষে বাম থেকে ডানে: 2 + 48 = 50, 50 - 1 = <b>49</b>"},
+{"l":7,"o":"49","n":"r এর মান ছাপা হলো।"}
+]</script>
+  </div>
+  <div class="quiz" data-ans="2">
+    <div class="q"><code>print(10 - 2 ** 2 * 2)</code> এর আউটপুট কত?</div>
+    <div class="opts"><button>128</button><button>32</button><button>2</button><button>12</button></div>
+    <div class="exp">আগে ঘাত: 2**2 = 4; তারপর গুণ: 4*2 = 8; তারপর 10 - 8 = <b>2</b>।</div>
+  </div>
+</section>
+
+<section class="topic" id="input" data-toc="ইউজার ইনপুট">
+  <h2>৬. ইউজার ইনপুট: input()</h2>
+  <p><code>input()</code> ব্যবহারকারী কিছু লিখে Enter না চাপা পর্যন্ত অপেক্ষা করে, তারপর লেখাটি <b>সবসময় str হিসেবে</b> ফেরত দেয়।</p>
+  <pre><code class="py">name = input("আপনার নাম লিখুন: ")
+print(f"স্বাগতম, {name}!")</code></pre>
+  <div class="callout warn"><b>সংখ্যা নিতে হলে কাস্ট করুন</b><code>input()</code> থেকে আসা "5" আর "3" যোগ করলে হবে "53"! তাই <code>int(input())</code> বা <code>float(input())</code> ব্যবহার করুন।</div>
+  <pre><code class="py">a = int(input("প্রথম সংখ্যা: "))
+b = int(input("দ্বিতীয় সংখ্যা: "))
+print("যোগফল:", a + b)</code></pre>
+  <div class="tool">
+    <b>⌨️ input() সিমুলেটর: সংখ্যা দুটি লিখুন</b>
+    <div class="row"><label>প্রথম সংখ্যা:</label><input id="ia" value="5" style="width:100px"><label>দ্বিতীয় সংখ্যা:</label><input id="ib" value="3" style="width:100px"></div>
+    <div class="res" id="ires"></div>
+  </div>
+  <h3>এক লাইনে একাধিক ইনপুট</h3>
+  <pre><code class="py">a, b = map(int, input("দুটি সংখ্যা দিন (space দিয়ে): ").split())
+print(a * b)</code></pre>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li>ব্যবহারকারীর কাছ থেকে সেকেন্ড নিয়ে ঘণ্টা:মিনিট:সেকেন্ড দেখান।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">s = int(input("সেকেন্ড: "))
+h = s // 3600
+m = (s % 3600) // 60
+sec = s % 60
+print(f"{h:02d}:{m:02d}:{sec:02d}")</code></pre></details></li>
+    <li>একটি সাল leap year কিনা True/False প্রিন্ট করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">y = int(input("সাল: "))
+print((y % 4 == 0 and y % 100 != 0) or y % 400 == 0)</code></pre></details></li>
+    <li>বৃত্তের ব্যাসার্ধ নিয়ে ক্ষেত্রফল ২ দশমিক পর্যন্ত দেখান।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">r = float(input("ব্যাসার্ধ: "))
+print(f"ক্ষেত্রফল: {3.1416 * r ** 2:.2f}")</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li><code>/</code> সবসময় float, <code>//</code> পূর্ণ ভাগফল, <code>%</code> ভাগশেষ, <code>**</code> ঘাত।</li>
+    <li><code>==</code> মান তুলনা, <code>is</code> object তুলনা।</li>
+    <li><code>and</code>, <code>or</code>, <code>not</code> দিয়ে শর্ত জোড়া লাগানো।</li>
+    <li><code>input()</code> সবসময় str দেয়, সংখ্যা লাগলে কাস্ট করুন।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  const OPS = ['+', '-', '*', '/', '//', '%', '**'];
+  let op = '//';
+  const pyfmt = (x, isFloat) => { if (!isFinite(x)) return 'ZeroDivisionError'; if (isFloat) { const s = String(+x.toPrecision(15)); return s.includes('.') || s.includes('e') ? s : s + '.0'; } return String(x); };
+  const calc = () => {
+    const a = parseFloat($('#ca').value), b = parseFloat($('#cb').value); let r, fl = !Number.isInteger(a) || !Number.isInteger(b), exp = '';
+    if (Number.isNaN(a) || Number.isNaN(b)) { $('#cres').textContent = '?'; return; }
+    switch (op){
+      case '+': r = a + b; break; case '-': r = a - b; break; case '*': r = a * b; break;
+      case '/': r = b === 0 ? Infinity : a / b; fl = true; exp = 'ভাগ (/) সবসময় float দেয়, এমনকি ভাগ মিলে গেলেও।'; break;
+      case '//': r = b === 0 ? Infinity : Math.floor(a / b); exp = `${a} / ${b} = ${pyfmt(a / b, true)} → নিচের দিকে পূর্ণসংখ্যা (floor) = ${Math.floor(a / b)}`; break;
+      case '%': r = b === 0 ? Infinity : a - b * Math.floor(a / b); exp = `${a} = ${b} × ${Math.floor(a / b)} + ${pyfmt(r, fl)}  → ভাগশেষ ${pyfmt(r, fl)}`; break;
+      case '**': r = a ** b; if (b < 0) fl = true; exp = Number.isInteger(b) && b > 0 && b <= 8 ? `${Array(b).fill(a).join(' × ')}` : ''; break;
+    }
+    if (b === 0 && ['/', '//', '%'].includes(op)) exp = 'শূন্য দিয়ে ভাগ করা যায় না!';
+    $('#cres').textContent = pyfmt(r, fl);
+    $('#cexp').textContent = `>>> ${$('#ca').value} ${op} ${$('#cb').value}\n${pyfmt(r, fl)}${exp ? '\n# ' + exp : ''}`;
+  };
+  $('#cops').innerHTML = OPS.map(o => `<button class="ghost ${o === op ? 'on' : ''}">${o}</button>`).join('');
+  $$('#cops button').forEach(b => b.onclick = () => { op = b.textContent; $$('#cops button').forEach(x => x.classList.toggle('on', x === b)); calc(); });
+  $('#ca').oninput = calc; $('#cb').oninput = calc; calc();
+  // logic gates
+  let A = true, B = false; const P = v => v ? 'True ' : 'False';
+  const lg = () => { $('#lgA').textContent = 'A = ' + P(A); $('#lgB').textContent = 'B = ' + P(B);
+    $('#lgA').style.background = A ? 'color-mix(in srgb,var(--green) 25%,transparent)' : ''; $('#lgB').style.background = B ? 'color-mix(in srgb,var(--green) 25%,transparent)' : '';
+    $('#lgres').textContent = `A and B  →  ${P(A && B)}\nA or B   →  ${P(A || B)}\nnot A    →  ${P(!A)}\nnot B    →  ${P(!B)}\nA != B   →  ${P(A !== B)}   (XOR)`; };
+  $('#lgA').onclick = () => { A = !A; lg(); }; $('#lgB').onclick = () => { B = !B; lg(); }; lg();
+  // input sim
+  const inp = () => { const a = $('#ia').value, b = $('#ib').value, ia = parseInt(a), ib = parseInt(b);
+    const ok = /^-?\d+$/.test(a.trim()) && /^-?\d+$/.test(b.trim());
+    $('#ires').textContent = `প্রথম সংখ্যা: ${a}\nদ্বিতীয় সংখ্যা: ${b}\n\n# int() ছাড়া:  "${a}" + "${b}" = "${a + b}"   ← str জোড়া লেগেছে!\n# int() সহ:    ` + (ok ? `${ia} + ${ib} = ${ia + ib}   ✔` : `ValueError: invalid literal for int()`); };
+  $('#ia').oninput = inp; $('#ib').oninput = inp; inp();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ২: ভেরিয়েবল ও ডেটা টাইপ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<style>
+.mem{display:grid;grid-template-columns:auto 60px auto;gap:14px 0;align-items:center;justify-content:center;margin:20px 0}
+.mem .nm{font:600 16px "JetBrains Mono",monospace;background:var(--soft);border:2px solid var(--blue);border-radius:10px;padding:6px 14px;justify-self:end}
+.mem .ln2{height:3px;background:var(--blue);position:relative;animation:grow 1s ease both}
+.mem .ln2::after{content:"";position:absolute;right:-2px;top:-5px;border:6.5px solid transparent;border-left:10px solid var(--blue)}
+.mem .ob{font:600 16px "JetBrains Mono",monospace;background:var(--yel-soft);border:2px dashed #c79a00;border-radius:50px;padding:8px 18px}
+.mem .ob small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+@keyframes grow{from{transform:scaleX(0);transform-origin:left}}
+.tchip{display:inline-block;padding:2px 10px;border-radius:20px;font:600 13px "JetBrains Mono",monospace;margin:2px;color:#fff}
+</style>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">x=5</div>
+  <h1>ভেরিয়েবল ও ডেটা টাইপ</h1>
+  <p>ডেটা কিভাবে মেমরিতে রাখা হয়, কত ধরনের ডেটা আছে, সংখ্যা নিয়ে কাজ, এক টাইপ থেকে অন্য টাইপে রূপান্তর (casting) আর True/False।</p>
+  <div class="chips"><span>Variables</span><span>Data Types</span><span>Numbers</span><span>Casting</span><span>Booleans</span></div>
+</header>
+
+<section class="topic" id="vars" data-toc="ভেরিয়েবল">
+  <h2>১. ভেরিয়েবল (Variables)</h2>
+  <p>ভেরিয়েবল হলো ডেটা রাখার একটি <b>নাম দেওয়া পাত্র</b>। পাইথনে ভেরিয়েবল আগে থেকে ঘোষণা (declare) করতে হয় না। প্রথমবার মান দিলেই ভেরিয়েবল তৈরি হয়ে যায়।</p>
+  <pre><code class="py">x = 5
+name = "করিম"
+print(x)
+print(name)</code></pre>
+  <pre class="out">5
+করিম</pre>
+  <h3>পাইথনে ভেরিয়েবল আসলে একটি "লেবেল"</h3>
+  <p>পাইথনে মান (object) মেমরিতে থাকে, আর ভেরিয়েবল সেই object-এর দিকে নির্দেশ করা একটি নাম মাত্র।</p>
+  <div class="mem">
+    <div class="nm">x</div><div class="ln2"></div><div class="ob">5<small>int object</small></div>
+    <div class="nm">name</div><div class="ln2" style="animation-delay:.3s"></div><div class="ob">"করিম"<small>str object</small></div>
+  </div>
+  <h3>টাইপ বদলাতে পারে (Dynamic Typing)</h3>
+  <pre><code class="py">x = 4        # x এখন int
+x = "সালমা"   # এখন x একটি str
+print(x)</code></pre>
+  <div class="viz" data-title="ভেরিয়েবলের মান কিভাবে বদলায়">
+<pre class="viz-src">a = 10
+b = a
+a = a + 5
+b = "হ্যালো"
+a, b = b, a
+print(a, b)</pre>
+<script type="application/json">[
+{"l":1,"v":{"a":"10"},"n":"মেমরিতে 10 তৈরি হলো, <b>a</b> সেটিকে নির্দেশ করছে।"},
+{"l":2,"v":{"b":"10"},"n":"<b>b</b>-ও একই 10-কে নির্দেশ করছে। নতুন কপি হয়নি।"},
+{"l":3,"v":{"a":"15"},"n":"ডানদিক আগে হিসাব হয়: 10 + 5 = 15। এখন a নতুন object 15-কে নির্দেশ করে। b আগের মতো 10।"},
+{"l":4,"v":{"b":"'হ্যালো'"},"n":"b এখন একটি স্ট্রিং। পাইথনে টাইপ বদলানো যায়।"},
+{"l":5,"v":{"a":"'হ্যালো'","b":"15"},"n":"এক লাইনে <b>swap</b>! ডানদিকের (b, a) আগে তৈরি হয়, তারপর বাঁয়ে বসানো হয়।"},
+{"l":6,"o":"হ্যালো 15","n":"ফলাফল ছাপা হলো।"}
+]</script>
+  </div>
+  <h3>ভেরিয়েবলের নাম রাখার নিয়ম</h3>
+  <div class="grid2">
+    <div class="card"><b>✅ বৈধ নাম</b><pre style="background:none;color:inherit;padding:6px 0">myvar = 1
+my_var = 2
+_my_var = 3
+myVar = 4
+MYVAR = 5
+myvar2 = 6</pre></div>
+    <div class="card"><b>❌ অবৈধ নাম</b><pre style="background:none;color:inherit;padding:6px 0">2myvar = 1    # সংখ্যা দিয়ে শুরু
+my-var = 2    # হাইফেন চলবে না
+my var = 3    # space চলবে না
+class = 4     # keyword</pre></div>
+  </div>
+  <ul>
+    <li>অক্ষর বা <code>_</code> দিয়ে শুরু হতে হবে, সংখ্যা দিয়ে নয়।</li>
+    <li>শুধু A-Z, a-z, 0-9 এবং _ ব্যবহার করা যাবে।</li>
+    <li>পাইথন keyword (<code>if</code>, <code>for</code>, <code>class</code> ইত্যাদি) নাম হিসেবে চলবে না।</li>
+    <li>স্টাইল: পাইথনে সাধারণত <b>snake_case</b> (<code>total_price</code>) ব্যবহার হয়।</li>
+  </ul>
+  <h3>একসাথে একাধিক মান</h3>
+  <pre><code class="py">x, y, z = "আম", "জাম", "লিচু"   # অনেক ভেরিয়েবল, অনেক মান
+a = b = c = 0                     # সবার এক মান
+fruits = ["আপেল", "কলা", "চেরি"]
+p, q, r = fruits                  # unpacking
+print(x, y, z)
+print(p, r)</code></pre>
+  <pre class="out">আম জাম লিচু
+আপেল চেরি</pre>
+  <div class="callout"><b>Global ভেরিয়েবল</b>ফাংশনের বাইরে তৈরি ভেরিয়েবলকে global বলে, এটি সব জায়গা থেকে পড়া যায়। ফাংশনের ভেতর থেকে এটি বদলাতে চাইলে <code>global</code> keyword লাগে। লেকচার ৮-এর "Scope" অংশে বিস্তারিত।</div>
+</section>
+
+<section class="topic" id="types" data-toc="ডেটা টাইপ">
+  <h2>২. ডেটা টাইপ (Data Types)</h2>
+  <p>প্রতিটি মানের একটি টাইপ আছে। টাইপ ঠিক করে ওই ডেটা দিয়ে কী কী করা যাবে। <code>type()</code> দিয়ে যেকোনো মানের টাইপ জানা যায়।</p>
+  <div class="tbl"><table>
+    <tr><th>ক্যাটাগরি</th><th>টাইপ</th><th>উদাহরণ</th></tr>
+    <tr><td>টেক্সট</td><td><code>str</code></td><td><code>"Hello"</code></td></tr>
+    <tr><td>সংখ্যা</td><td><code>int</code>, <code>float</code>, <code>complex</code></td><td><code>20</code>, <code>20.5</code>, <code>1j</code></td></tr>
+    <tr><td>সিকোয়েন্স</td><td><code>list</code>, <code>tuple</code>, <code>range</code></td><td><code>[1, 2]</code>, <code>(1, 2)</code>, <code>range(6)</code></td></tr>
+    <tr><td>ম্যাপিং</td><td><code>dict</code></td><td><code>{"name": "রনি", "age": 20}</code></td></tr>
+    <tr><td>সেট</td><td><code>set</code>, <code>frozenset</code></td><td><code>{"a", "b"}</code></td></tr>
+    <tr><td>বুলিয়ান</td><td><code>bool</code></td><td><code>True</code>, <code>False</code></td></tr>
+    <tr><td>বাইনারি</td><td><code>bytes</code>, <code>bytearray</code></td><td><code>b"Hi"</code></td></tr>
+    <tr><td>কিছুই না</td><td><code>NoneType</code></td><td><code>None</code></td></tr>
+  </table></div>
+  <pre><code class="py">x = 3.14
+print(type(x))
+print(type("হ্যালো"))
+print(type([1, 2, 3]))</code></pre>
+  <pre class="out">&lt;class 'float'&gt;
+&lt;class 'str'&gt;
+&lt;class 'list'&gt;</pre>
+  <div class="tool">
+    <b>🧪 টাইপ চিনুন: একটি পাইথন মান লিখুন</b>
+    <div class="row"><input id="tv" value="[1, 2, 3]" style="flex:1"><button id="tgo">type() দেখাও</button></div>
+    <div class="row" id="tex"></div>
+    <div class="res" id="tres"></div>
+  </div>
+  <div class="callout"><b>None কী?</b><code>None</code> মানে "কোনো মান নেই"। এটি <code>0</code>, <code>False</code> বা খালি স্ট্রিং নয়, একদম আলাদা একটি বিশেষ মান। যেমন যে ফাংশন কিছু return করে না, সেটি <code>None</code> ফেরত দেয়।</div>
+</section>
+
+<section class="topic" id="numbers" data-toc="সংখ্যা (Numbers)">
+  <h2>৩. সংখ্যা (Numbers)</h2>
+  <div class="grid3">
+    <div class="card"><b>int</b><br>পূর্ণ সংখ্যা, যত বড় ইচ্ছা।<br><code>1, -35, 3562254887</code></div>
+    <div class="card"><b>float</b><br>দশমিক সংখ্যা।<br><code>1.10, -35.59, 35e3</code></div>
+    <div class="card"><b>complex</b><br>কাল্পনিক অংশসহ, j দিয়ে।<br><code>3+5j, -5j</code></div>
+  </div>
+  <pre><code class="py">a = 7
+b = 2.5
+c = 1j
+big = 1_000_000      # _ দিয়ে পড়তে সহজ
+sci = 12e3           # 12 × 10³ = 12000.0
+print(type(a), type(b), type(c))
+print(big, sci)
+print(0.1 + 0.2)     # float এর ছোট ত্রুটি!</code></pre>
+  <pre class="out">&lt;class 'int'&gt; &lt;class 'float'&gt; &lt;class 'complex'&gt;
+1000000 12000.0
+0.30000000000000004</pre>
+  <div class="callout warn"><b>সতর্কতা: float নিখুঁত নয়</b>কম্পিউটার দশমিক সংখ্যা বাইনারিতে রাখে বলে <code>0.1 + 0.2</code> ঠিক <code>0.3</code> হয় না। টাকা-পয়সার হিসাবে <code>round()</code> বা <code>decimal</code> মডিউল ব্যবহার করুন।</div>
+  <h3>র‍্যান্ডম সংখ্যা</h3>
+  <p>পাইথনে <code>random()</code> নামে বিল্ট-ইন ফাংশন নেই, তবে <code>random</code> মডিউল আছে:</p>
+  <pre><code class="py">import random
+print(random.randrange(1, 10))   # 1 থেকে 9 এর মধ্যে যেকোনো একটি
+print(random.choice(["লাল", "নীল", "সবুজ"]))</code></pre>
+  <div class="tool">
+    <b>🎲 ডাইস রোল: random.randint(1, 6)</b>
+    <div class="row"><button id="dice">রোল করো</button><span id="dv" style="font-size:44px;display:inline-block;transition:transform .5s">🎲</span><span class="res" id="dres" style="flex:1">ক্লিক করুন</span></div>
+  </div>
+</section>
+
+<section class="topic" id="casting" data-toc="কাস্টিং">
+  <h2>৪. কাস্টিং (Type Casting)</h2>
+  <p>এক টাইপের মানকে অন্য টাইপে রূপান্তর করাকে কাস্টিং বলে। এর জন্য টাইপের নামের ফাংশন (constructor) ব্যবহার করা হয়।</p>
+  <pre><code class="py">x = int(2.8)      # 2   (দশমিক অংশ কেটে ফেলে, round করে না)
+y = int("3")      # 3
+z = float(5)      # 5.0
+w = float("4.2")  # 4.2
+s = str(10)       # "10"
+print(x, y, z, w, s)
+print("বয়স: " + str(25))   # str ও int সরাসরি যোগ হয় না</code></pre>
+  <pre class="out">2 3 5.0 4.2 10
+বয়স: 25</pre>
+  <div class="flow">
+    <div class="node">"25"<br><small>str</small></div><div class="arr">➜ int()</div>
+    <div class="node y">25<br><small>int</small></div><div class="arr">➜ float()</div>
+    <div class="node g">25.0<br><small>float</small></div><div class="arr">➜ str()</div>
+    <div class="node">"25.0"<br><small>str</small></div>
+  </div>
+  <div class="callout warn"><b>ভুল কাস্টিং এরর দেয়</b><code>int("হ্যালো")</code> বা <code>int("3.5")</code> লিখলে <code>ValueError</code> হবে। আগে <code>float("3.5")</code> করে তারপর <code>int()</code> করুন।</div>
+  <div class="quiz" data-ans="3">
+    <div class="q"><code>int(9.99)</code> এর মান কত?</div>
+    <div class="opts"><button>10</button><button>9.99</button><button>ValueError</button><button>9</button></div>
+    <div class="exp"><code>int()</code> দশমিক অংশ সরাসরি কেটে দেয় (truncate)। রাউন্ড করতে চাইলে <code>round(9.99)</code> → 10।</div>
+  </div>
+</section>
+
+<section class="topic" id="bools" data-toc="বুলিয়ান">
+  <h2>৫. বুলিয়ান (Booleans)</h2>
+  <p>বুলিয়ানের মান শুধু দুটি: <code>True</code> অথবা <code>False</code> (প্রথম অক্ষর বড় হাতের)। তুলনা করলে ফল বুলিয়ান হয়।</p>
+  <pre><code class="py">print(10 &gt; 9)
+print(10 == 9)
+print(bool("হ্যালো"))
+print(bool(0))</code></pre>
+  <pre class="out">True
+False
+True
+False</pre>
+  <h3>Truthy ও Falsy</h3>
+  <p>প্রায় সব মানই <code>True</code>। শুধু নিচের "ফাঁকা" মানগুলো <code>False</code>:</p>
+  <p><span class="tchip" style="background:#d4372c">False</span><span class="tchip" style="background:#d4372c">None</span><span class="tchip" style="background:#d4372c">0</span><span class="tchip" style="background:#d4372c">0.0</span><span class="tchip" style="background:#d4372c">""</span><span class="tchip" style="background:#d4372c">[]</span><span class="tchip" style="background:#d4372c">()</span><span class="tchip" style="background:#d4372c">{}</span><span class="tchip" style="background:#d4372c">set()</span></p>
+  <div class="tool">
+    <b>🧪 bool() পরীক্ষা: কোনটি True আর কোনটি False?</b>
+    <div class="row" id="bchips"></div>
+    <div class="res" id="bres">উপরের যেকোনো মানে ক্লিক করুন</div>
+  </div>
+  <div class="quiz" data-ans="0">
+    <div class="q">নিচের কোনটির <code>bool()</code> মান <b>True</b>?</div>
+    <div class="opts"><button>" " (একটি space)</button><button>""</button><button>0</button><button>[]</button></div>
+    <div class="exp">একটি space-ও একটি অক্ষর, তাই স্ট্রিংটি ফাঁকা নয়। অতএব <code>bool(" ")</code> হলো <b>True</b>।</div>
+  </div>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li><code>price = "120"</code> আর <code>qty = 3</code>। মোট দাম বের করে প্রিন্ট করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">price = "120"
+qty = 3
+total = int(price) * qty
+print("মোট:", total)   # মোট: 360</code></pre></details></li>
+    <li>দুটি ভেরিয়েবলের মান তৃতীয় ভেরিয়েবল ছাড়া অদলবদল করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">a, b = 5, 9
+a, b = b, a
+print(a, b)   # 9 5</code></pre></details></li>
+    <li><code>3.0</code>, <code>"3"</code>, <code>3</code>, <code>[3]</code> এর টাইপ প্রিন্ট করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">for v in [3.0, "3", 3, [3]]:
+    print(v, type(v))</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li>ভেরিয়েবল তৈরি হয় প্রথম assignment-এ, টাইপ ঘোষণা লাগে না।</li>
+    <li><code>type()</code> দিয়ে টাইপ দেখা যায়; প্রধান টাইপ: str, int, float, list, tuple, dict, set, bool, None।</li>
+    <li><code>int()</code>, <code>float()</code>, <code>str()</code> দিয়ে কাস্টিং।</li>
+    <li>ফাঁকা/শূন্য মান Falsy, বাকি সব Truthy।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  // type detector (simple literal parser)
+  const guess = s => {
+    s = s.trim();
+    if (/^(True|False)$/.test(s)) return 'bool';
+    if (s === 'None') return 'NoneType';
+    if (/^[+-]?\d[\d_]*$/.test(s)) return 'int';
+    if (/^[+-]?(\d[\d_]*\.\d*|\.\d+|\d+(\.\d*)?[eE][+-]?\d+)$/.test(s)) return 'float';
+    if (/^[+-]?[\d.]*\s*([+-]\s*[\d.]*)?j$/.test(s)) return 'complex';
+    if (/^[bB](["']).*\1$/.test(s)) return 'bytes';
+    if (/^[fFrR]?(["']).*\1$/.test(s) || /^("""|''')[\s\S]*\1$/.test(s)) return 'str';
+    if (/^\[.*\]$/.test(s)) return 'list';
+    if (/^\(.*,.*\)$|^\(\)$/.test(s)) return 'tuple';
+    if (/^\(.*\)$/.test(s)) return guess(s.slice(1, -1));
+    if (s === '{}') return 'dict';
+    if (/^\{.*:.*\}$/.test(s)) return 'dict';
+    if (/^\{.*\}$/.test(s)) return 'set';
+    if (/^range\(.*\)$/.test(s)) return 'range';
+    if (/^set\(.*\)$/.test(s)) return 'set';
+    return null;
+  };
+  const tr = () => { const g = guess($('#tv').value);
+    $('#tres').textContent = g ? `>>> type(${$('#tv').value})\n<class '${g}'>` : 'এটি চেনা গেল না। কোট ছাড়া লেখা থাকলে পাইথন একে ভেরিয়েবলের নাম ভাববে → NameError'; };
+  $('#tgo').onclick = tr; $('#tv').onkeydown = e => { if (e.key === 'Enter') tr(); };
+  $('#tex').innerHTML = ['42', '3.14', '"Hi"', 'True', 'None', '(1, 2)', '{"a": 1}', '{1, 2}', '{}', '2+3j', 'range(5)'].map(x => `<button class="ghost">${esc(x)}</button>`).join('');
+  $$('#tex button').forEach(b => b.onclick = () => { $('#tv').value = b.textContent; tr(); });
+  tr();
+  // dice
+  let rot = 0;
+  $('#dice').onclick = () => { const n = 1 + Math.floor(Math.random() * 6); rot += 720;
+    $('#dv').style.transform = `rotate(${rot}deg) scale(1.2)`;
+    setTimeout(() => { $('#dv').textContent = '⚀⚁⚂⚃⚄⚅'[n - 1]; $('#dv').style.transform = `rotate(${rot}deg)`; $('#dres').textContent = `>>> random.randint(1, 6)\n${n}`; }, 350); };
+  // bool
+  const B = [['0', false], ['1', true], ['-5', true], ['""', false], ['"0"', true], ['" "', true], ['[]', false], ['[0]', true], ['None', false], ['0.0', false], ['{}', false], ['"False"', true]];
+  $('#bchips').innerHTML = B.map(([v]) => `<button class="ghost">${esc(v)}</button>`).join('');
+  $$('#bchips button').forEach((b, i) => b.onclick = () => { const [v, r] = B[i];
+    $$('#bchips button').forEach(x => x.style.background = '');
+    b.style.background = r ? 'color-mix(in srgb,var(--green) 25%,transparent)' : 'color-mix(in srgb,var(--red) 25%,transparent)';
+    $('#bres').textContent = `>>> bool(${v})\n${r ? 'True' : 'False'}   ${r ? '✔ ফাঁকা নয়' : '✘ ফাঁকা / শূন্য মান'}`; });
+});
+</script>
+</body>
+</html>

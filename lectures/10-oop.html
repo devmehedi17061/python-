@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ১০: অবজেক্ট ওরিয়েন্টেড প্রোগ্রামিং</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<style>
+.factory{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:700px){.factory{grid-template-columns:minmax(0,1fr)}}
+.blueprint{border:2px dashed var(--blue);border-radius:14px;padding:14px;background:repeating-linear-gradient(0deg,transparent 0 19px,color-mix(in srgb,var(--blue) 10%,transparent) 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,color-mix(in srgb,var(--blue) 10%,transparent) 19px 20px);font:14px/1.7 "JetBrains Mono",monospace}
+.objs{display:flex;flex-wrap:wrap;gap:12px;min-height:150px;align-content:flex-start}
+.obj{width:170px;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);background:var(--card);border:2px solid var(--line);animation:born .6s cubic-bezier(.2,1.4,.4,1)}
+.obj .hd{padding:6px 10px;color:#fff;font:600 13px "JetBrains Mono",monospace;display:flex;justify-content:space-between}
+.obj .car{font-size:40px;text-align:center;padding:4px 0;transition:transform .8s}
+.obj .car.go{transform:translateX(60px)}
+.obj .bd{padding:6px 10px;font:13px/1.6 "JetBrains Mono",monospace}
+.obj button{width:100%;border:0;border-top:1px solid var(--line);background:var(--pan);color:var(--ink);padding:6px;cursor:pointer;font:600 13px "Hind Siliguri",sans-serif}
+@keyframes born{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+.tree{display:flex;flex-direction:column;align-items:center;gap:0;margin:18px 0}
+.tree .lvl2{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.tree .n{padding:10px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--card);font:600 15px "JetBrains Mono","Hind Siliguri",monospace;text-align:center;box-shadow:var(--shadow)}
+.tree .n small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.tree .v{width:3px;height:22px;background:var(--blue)}
+.tree .h{height:3px;background:var(--blue);width:min(420px,70%)}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(max-width:760px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pillars div{border-radius:14px;padding:14px;color:#fff;text-align:center;font-weight:700;animation:rise .6s backwards}
+.pillars div small{display:block;font-weight:400;opacity:.92;line-height:1.5;margin-top:4px}
+.pillars div:nth-child(2){animation-delay:.15s}.pillars div:nth-child(3){animation-delay:.3s}.pillars div:nth-child(4){animation-delay:.45s}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+</style>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">class</div>
+  <h1>অবজেক্ট ওরিয়েন্টেড প্রোগ্রামিং (OOP)</h1>
+  <p>Class ও Object, __init__ ও self, মেথড, Inheritance, Polymorphism, Encapsulation, @property, dunder method এবং classmethod/staticmethod।</p>
+  <div class="chips"><span>Class</span><span>Object</span><span>__init__</span><span>self</span><span>Inheritance</span><span>Polymorphism</span><span>Encapsulation</span><span>Dunder</span></div>
+</header>
+
+<section class="topic" id="concept" data-toc="Class ও Object ধারণা">
+  <h2>১. Class ও Object: মূল ধারণা</h2>
+  <p><b>Class</b> হলো একটি নকশা (blueprint), আর <b>Object</b> সেই নকশা থেকে বানানো আসল জিনিস। যেমন "গাড়ির নকশা" একটি class; রনির লাল টয়োটা আর সুমির নীল হোন্ডা দুটি object। প্রতিটি object-এর নিজস্ব <b>ডেটা (attribute)</b> আর <b>কাজ (method)</b> থাকে।</p>
+  <div class="pillars">
+    <div style="background:#3166c4">Encapsulation<small>ডেটা ও মেথড একসাথে, ভেতরের তথ্য লুকানো</small></div>
+    <div style="background:#7b4bc4">Inheritance<small>অন্য class থেকে বৈশিষ্ট্য উত্তরাধিকার</small></div>
+    <div style="background:#159a5b">Polymorphism<small>একই নামের মেথড, ভিন্ন আচরণ</small></div>
+    <div style="background:#c47a14">Abstraction<small>জটিলতা লুকিয়ে সহজ ইন্টারফেস</small></div>
+  </div>
+  <p>পাইথনে প্রায় সবকিছুই object: <code>5</code> হলো <code>int</code> class-এর object, <code>"hi"</code> হলো <code>str</code> class-এর object। তাই <code>"hi".upper()</code> লেখা যায়।</p>
+</section>
+
+<section class="topic" id="class" data-toc="Class তৈরি, __init__, self">
+  <h2>২. Class তৈরি, __init__ ও self</h2>
+  <pre><code class="py">class Car:
+    wheels = 4                          # class attribute: সব object-এর জন্য এক
+
+    def __init__(self, brand, color):   # constructor: object তৈরির সময় চলে
+        self.brand = brand              # instance attribute: প্রতিটির নিজস্ব
+        self.color = color
+        self.speed = 0
+
+    def accelerate(self, amount):       # method
+        self.speed += amount
+        return f"{self.brand} এখন {self.speed} km/h"
+
+    def __str__(self):                  # print() করলে যা দেখাবে
+        return f"{self.color} {self.brand}"
+
+c1 = Car("Toyota", "লাল")
+c2 = Car("Honda", "নীল")
+print(c1)
+print(c2.accelerate(40))
+print(c1.speed, c2.speed, Car.wheels)</code></pre>
+  <pre class="out">লাল Toyota
+Honda এখন 40 km/h
+0 40 4</pre>
+  <div class="callout"><b>self কী?</b><code>self</code> হলো যে object-এর উপর মেথড কল হচ্ছে, সেই object নিজেই। <code>c2.accelerate(40)</code> আসলে <code>Car.accelerate(c2, 40)</code>। নামটি self হওয়া বাধ্যতামূলক নয়, কিন্তু এটাই প্রচলিত নিয়ম, তাই সবসময় self লিখুন।</div>
+  <div class="tool">
+    <b>🏭 Object Factory: নকশা থেকে object বানান</b>
+    <div class="factory">
+      <div class="blueprint"><b>class Car:</b><br>&nbsp;&nbsp;brand<br>&nbsp;&nbsp;color<br>&nbsp;&nbsp;speed = 0<br>&nbsp;&nbsp;accelerate()</div>
+      <div>
+        <div class="row"><input id="ob" value="Toyota" style="width:130px"><select id="oc"><option value="#d4372c">লাল</option><option value="#3166c4">নীল</option><option value="#159a5b">সবুজ</option><option value="#7b4bc4">বেগুনি</option><option value="#c47a14">কমলা</option></select><button id="onew">Car(...) তৈরি করো</button></div>
+        <div class="objs" id="objs"></div>
+        <div class="res" id="ores">c = Car("Toyota", "লাল") লিখে object বানান</div>
+      </div>
+    </div>
+  </div>
+  <div class="viz" data-title="object তৈরির সময় কী ঘটে">
+<pre class="viz-src">class Student:
+    def __init__(self, name, roll):
+        self.name = name
+        self.roll = roll
+    def info(self):
+        return f"{self.roll}: {self.name}"
+
+s = Student("মীম", 7)
+print(s.info())</pre>
+<script type="application/json">[
+{"l":1,"n":"পাইথন Student class টি মনে রাখল (নকশা তৈরি)।"},
+{"l":8,"n":"Student(\"মীম\", 7) কল → মেমরিতে একটি খালি object তৈরি হলো, তারপর __init__ ডাকা হলো।"},
+{"l":2,"v":{"self":"<Student obj>","name":"'মীম'","roll":"7"},"n":"self = নতুন object, name ও roll হলো argument।"},
+{"l":3,"v":{"self.name":"'মীম'"},"n":"object-এর ভেতরে name attribute তৈরি হলো।"},
+{"l":4,"v":{"self.roll":"7"},"n":"roll attribute তৈরি হলো। __init__ শেষ।"},
+{"l":8,"v":{"self":null,"name":null,"roll":null,"self.name":null,"self.roll":null,"s":"Student(name='মীম', roll=7)"},"n":"তৈরি object টি <b>s</b> নামে রাখা হলো।"},
+{"l":9,"n":"s.info() কল → self = s"},
+{"l":6,"n":"f-string এ self.roll ও self.name বসিয়ে ফেরত দিল।"},
+{"l":9,"o":"7: মীম","n":"ফলাফল ছাপা হলো।"}
+]</script>
+  </div>
+  <h3>Attribute বদলানো ও মোছা</h3>
+  <pre><code class="py">c1.color = "কালো"      # বদল
+c1.year = 2024         # নতুন attribute যোগ (শুধু c1-এ)
+del c1.year            # মোছা
+del c2                 # পুরো object মোছা
+print(isinstance(c1, Car))   # True</code></pre>
+</section>
+
+<section class="topic" id="inherit" data-toc="Inheritance">
+  <h2>৩. Inheritance (উত্তরাধিকার)</h2>
+  <p>একটি class (child) অন্য class (parent) এর সব attribute ও method পেয়ে যায়, আবার নিজের নতুন জিনিসও যোগ করতে পারে। এতে কোড পুনরাবৃত্তি কমে।</p>
+  <div class="tree">
+    <div class="n">Person<small>name, age, introduce()</small></div>
+    <div class="v"></div><div class="h"></div>
+    <div class="lvl2">
+      <div style="display:flex;flex-direction:column;align-items:center"><div class="v"></div><div class="n">Student<small>+ roll, study()</small></div></div>
+      <div style="display:flex;flex-direction:column;align-items:center"><div class="v"></div><div class="n">Teacher<small>+ subject, teach()</small></div></div>
+    </div>
+  </div>
+  <pre><code class="py">class Person:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+    def introduce(self):
+        return f"আমি {self.name}, বয়স {self.age}"
+
+class Student(Person):                    # Person থেকে উত্তরাধিকার
+    def __init__(self, name, age, roll):
+        super().__init__(name, age)       # parent এর __init__ ডাকা
+        self.roll = roll
+    def introduce(self):                  # method override
+        return super().introduce() + f", রোল {self.roll}"
+
+class Teacher(Person):
+    def __init__(self, name, age, subject):
+        super().__init__(name, age)
+        self.subject = subject
+
+s = Student("রাহাত", 15, 21)
+t = Teacher("নাসরিন", 40, "গণিত")
+print(s.introduce())
+print(t.introduce())                       # parent এর মেথড
+print(isinstance(s, Person), issubclass(Teacher, Person))</code></pre>
+  <pre class="out">আমি রাহাত, বয়স 15, রোল 21
+আমি নাসরিন, বয়স 40
+True True</pre>
+  <div class="callout tip"><b>Multiple inheritance</b>পাইথনে একাধিক parent থেকেও উত্তরাধিকার নেওয়া যায়: <code>class C(A, B):</code>। কোন parent-এর মেথড আগে খোঁজা হবে তা <code>C.mro()</code> দিয়ে দেখা যায়।</div>
+</section>
+
+<section class="topic" id="poly" data-toc="Polymorphism">
+  <h2>৪. Polymorphism (বহুরূপতা)</h2>
+  <p>একই নামের মেথড ভিন্ন ভিন্ন class-এ ভিন্নভাবে কাজ করে। কলার জানে না বা জানার দরকার নেই object টি কোন class-এর।</p>
+  <pre><code class="py">class Dog:
+    def speak(self): return "ঘেউ ঘেউ 🐶"
+class Cat:
+    def speak(self): return "মিয়াও 🐱"
+class Cow:
+    def speak(self): return "হাম্বা 🐮"
+
+for animal in [Dog(), Cat(), Cow()]:
+    print(animal.speak())      # একই কল, ভিন্ন ফল</code></pre>
+  <pre class="out">ঘেউ ঘেউ 🐶
+মিয়াও 🐱
+হাম্বা 🐮</pre>
+  <div class="tool">
+    <b>🐾 Polymorphism ডেমো: animal.speak()</b>
+    <div class="row" id="pets"></div>
+    <div class="res" id="pres" style="font-size:20px">একটি প্রাণী বাছুন</div>
+  </div>
+  <p>বিল্ট-ইন উদাহরণ: <code>len("abc")</code>, <code>len([1, 2])</code>, <code>len({"a": 1})</code>: একই ফাংশন ভিন্ন টাইপে কাজ করে। <code>+</code> অপারেটর সংখ্যায় যোগ, স্ট্রিংয়ে জোড়া।</p>
+</section>
+
+<section class="topic" id="encap" data-toc="Encapsulation ও @property">
+  <h2>৫. Encapsulation ও @property</h2>
+  <p>ভেতরের ডেটা সরাসরি বাইরে থেকে বদলাতে না দিয়ে নিয়ন্ত্রিত পথে (method) অ্যাক্সেস দেওয়া। পাইথনে নিয়ম:</p>
+  <ul>
+    <li><code>self.name</code>: public, সবাই ব্যবহার করতে পারে।</li>
+    <li><code>self._name</code>: protected, "ভেতরের জিনিস, বাইরে ব্যবহার করবেন না" এমন ইঙ্গিত।</li>
+    <li><code>self.__name</code>: private, নাম বদলে যায় (name mangling), বাইরে থেকে সরাসরি পাওয়া যায় না।</li>
+  </ul>
+  <pre><code class="py">class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.__balance = balance          # private
+
+    def deposit(self, amount):
+        if amount &lt;= 0:
+            raise ValueError("টাকার পরিমাণ ধনাত্মক হতে হবে")
+        self.__balance += amount
+
+    def withdraw(self, amount):
+        if amount &gt; self.__balance:
+            print("ব্যালেন্স অপর্যাপ্ত!")
+            return
+        self.__balance -= amount
+
+    @property
+    def balance(self):                    # getter: acc.balance লিখে পড়া যাবে
+        return self.__balance
+
+acc = BankAccount("ফাহিম", 1000)
+acc.deposit(500)
+acc.withdraw(3000)
+print(acc.balance)
+# print(acc.__balance)  → AttributeError
+# acc.balance = 99999   → AttributeError (setter নেই)</code></pre>
+  <pre class="out">ব্যালেন্স অপর্যাপ্ত!
+1500</pre>
+  <div class="tool">
+    <b>🏦 BankAccount সিমুলেটর</b>
+    <div class="row"><input id="bamt" type="number" value="500" style="width:120px"><button id="bdep">deposit()</button><button id="bwd" class="ghost">withdraw()</button><button id="bhack" class="ghost">acc.__balance = 1000000 😈</button></div>
+    <div class="res" id="bres"></div>
+  </div>
+  <h3>setter দিয়ে যাচাই</h3>
+  <pre><code class="py">class Temperature:
+    def __init__(self, c):
+        self.celsius = c                  # setter ব্যবহার হবে
+    @property
+    def celsius(self):
+        return self._c
+    @celsius.setter
+    def celsius(self, value):
+        if value &lt; -273.15:
+            raise ValueError("পরম শূন্যের নিচে সম্ভব নয়")
+        self._c = value
+    @property
+    def fahrenheit(self):
+        return self._c * 9 / 5 + 32
+
+t = Temperature(25)
+print(t.fahrenheit)     # 77.0</code></pre>
+</section>
+
+<section class="topic" id="dunder" data-toc="Dunder ও classmethod">
+  <h2>৬. Dunder Method, classmethod ও staticmethod</h2>
+  <p>দুই পাশে ডাবল আন্ডারস্কোর দেওয়া মেথড (<code>__init__</code>, <code>__str__</code>...) কে <b>dunder / magic method</b> বলে। এগুলো দিয়ে নিজের class-কে বিল্ট-ইন অপারেটরের সাথে কাজ করানো যায়।</p>
+  <pre><code class="py">class Vector:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+    def __add__(self, other):          # v1 + v2
+        return Vector(self.x + other.x, self.y + other.y)
+    def __eq__(self, other):           # v1 == v2
+        return (self.x, self.y) == (other.x, other.y)
+    def __len__(self):                 # len(v)
+        return 2
+    def __repr__(self):                # ডিবাগে যা দেখায়
+        return f"Vector({self.x}, {self.y})"
+
+print(Vector(1, 2) + Vector(3, 4))     # Vector(4, 6)
+print(Vector(1, 1) == Vector(1, 1))    # True</code></pre>
+  <div class="tbl"><table><tr><th>Dunder</th><th>কখন চলে</th></tr>
+    <tr><td><code>__init__</code></td><td>object তৈরি</td></tr><tr><td><code>__str__</code> / <code>__repr__</code></td><td>print() / ডিবাগ</td></tr>
+    <tr><td><code>__len__</code></td><td>len(obj)</td></tr><tr><td><code>__add__</code>, <code>__sub__</code>, <code>__mul__</code></td><td>+ - *</td></tr>
+    <tr><td><code>__eq__</code>, <code>__lt__</code></td><td>== &lt;</td></tr><tr><td><code>__getitem__</code></td><td>obj[key]</td></tr>
+    <tr><td><code>__iter__</code>, <code>__next__</code></td><td>for লুপ (লেকচার ১২)</td></tr><tr><td><code>__call__</code></td><td>obj()</td></tr>
+  </table></div>
+  <h3>@classmethod ও @staticmethod</h3>
+  <pre><code class="py">class Date:
+    def __init__(self, d, m, y):
+        self.d, self.m, self.y = d, m, y
+
+    @classmethod
+    def from_string(cls, s):           # বিকল্প constructor; cls = class নিজে
+        d, m, y = map(int, s.split("-"))
+        return cls(d, m, y)
+
+    @staticmethod
+    def is_leap(y):                    # self বা cls লাগে না, শুধু সম্পর্কিত ফাংশন
+        return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+
+dt = Date.from_string("13-12-2026")
+print(dt.y, Date.is_leap(2024))        # 2026 True</code></pre>
+  <h3>Abstraction: abc মডিউল</h3>
+  <pre><code class="py">from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self): ...                # child-কে অবশ্যই এটি লিখতে হবে
+
+class Circle(Shape):
+    def __init__(self, r): self.r = r
+    def area(self): return 3.1416 * self.r ** 2
+
+print(Circle(2).area())   # 12.5664
+# Shape()  → TypeError: Can't instantiate abstract class</code></pre>
+  <div class="quiz" data-ans="1">
+    <div class="q">child class থেকে parent class-এর <code>__init__</code> ডাকার সঠিক উপায় কোনটি?</div>
+    <div class="opts"><button>parent.__init__()</button><button>super().__init__(...)</button><button>self.__init__()</button><button>this.parent()</button></div>
+    <div class="exp"><code>super()</code> parent class কে নির্দেশ করে, তাই <code>super().__init__(...)</code>।</div>
+  </div>
+  <div class="quiz" data-ans="0">
+    <div class="q">কোন dunder method থাকলে <code>print(obj)</code> সুন্দর টেক্সট দেখায়?</div>
+    <div class="opts"><button>__str__</button><button>__init__</button><button>__len__</button><button>__print__</button></div>
+    <div class="exp"><code>print()</code> ভেতরে <code>str(obj)</code> ডাকে, যা <code>__str__</code> চালায়।</div>
+  </div>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li><code>Rectangle</code> class বানান যার <code>area()</code> ও <code>perimeter()</code> মেথড আছে।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">class Rectangle:
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+    def area(self):
+        return self.w * self.h
+    def perimeter(self):
+        return 2 * (self.w + self.h)
+r = Rectangle(4, 5)
+print(r.area(), r.perimeter())   # 20 18</code></pre></details></li>
+    <li><code>Square</code> class বানান যা <code>Rectangle</code> থেকে উত্তরাধিকার নেয়।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">class Square(Rectangle):
+    def __init__(self, side):
+        super().__init__(side, side)
+print(Square(3).area())   # 9</code></pre></details></li>
+    <li>কতটি object তৈরি হয়েছে গুনে রাখে এমন class (class attribute)।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">class Counter:
+    count = 0
+    def __init__(self):
+        Counter.count += 1
+Counter(); Counter(); Counter()
+print(Counter.count)   # 3</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li>class = নকশা, object = নকশা থেকে বানানো জিনিস।</li>
+    <li><code>__init__</code> constructor; <code>self</code> = বর্তমান object।</li>
+    <li>Inheritance: <code>class Child(Parent)</code>, <code>super()</code>।</li>
+    <li>Polymorphism: একই মেথডের নাম, ভিন্ন আচরণ।</li>
+    <li>Encapsulation: <code>_</code>/<code>__</code> ও <code>@property</code>।</li>
+    <li>Dunder method দিয়ে অপারেটর ও বিল্ট-ইন ফাংশন কাস্টমাইজ।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  // factory
+  let n = 0;
+  $('#onew').onclick = () => {
+    if (n >= 6){ $('#objs').firstElementChild?.remove(); }
+    n++; const brand = $('#ob').value.trim() || 'Car', col = $('#oc').value, cname = $('#oc').selectedOptions[0].text, v = 'c' + n;
+    const d = document.createElement('div'); d.className = 'obj'; d.style.borderColor = col;
+    d.innerHTML = `<div class="hd" style="background:${col}"><span>${v}</span><span>Car object</span></div><div class="car">🚗</div><div class="bd">brand = "${esc(brand)}"<br>color = "${cname}"<br>speed = <b class="sp">0</b></div><button>${v}.accelerate(30)</button>`;
+    $('#objs').append(d);
+    $('#ores').textContent = `>>> ${v} = Car("${brand}", "${cname}")\n# নতুন object তৈরি হলো। প্রতিটি object-এর নিজস্ব speed আছে।`;
+    $('button', d).onclick = () => { const sp = $('.sp', d); sp.textContent = +sp.textContent + 30; const car = $('.car', d); car.classList.add('go'); setTimeout(() => car.classList.remove('go'), 800);
+      $('#ores').textContent = `>>> ${v}.accelerate(30)\n'${brand} এখন ${sp.textContent} km/h'\n# শুধু ${v}-এর speed বদলাল, অন্যগুলোর নয়।`; };
+  };
+  $('#onew').click(); $('#ob').value = 'Honda'; $('#oc').selectedIndex = 1; $('#onew').click(); $('#ob').value = 'Tesla'; $('#oc').selectedIndex = 2;
+  // pets
+  const PETS = [['Dog', '🐶', 'ঘেউ ঘেউ'], ['Cat', '🐱', 'মিয়াও'], ['Cow', '🐮', 'হাম্বা'], ['Duck', '🦆', 'প্যাঁক প্যাঁক'], ['Lion', '🦁', 'গর্জন!']];
+  $('#pets').innerHTML = PETS.map(([c, e]) => `<button class="ghost" style="font-size:22px">${e} ${c}()</button>`).join('');
+  $$('#pets button').forEach((b, i) => b.onclick = () => { const [c, e, s] = PETS[i]; $('#pres').textContent = `>>> animal = ${c}()\n>>> animal.speak()\n'${s} ${e}'`; $('#pres').animate([{transform:'scale(.9)', opacity:.3}, {transform:'scale(1)', opacity:1}], {duration:300}); });
+  // bank
+  let bal = 1000; const log = [];
+  const br = m => { log.unshift(m); $('#bres').textContent = `acc.balance → ${bal}\n─────────────\n` + log.slice(0, 5).join('\n'); };
+  $('#bdep').onclick = () => { const a = +$('#bamt').value; if (a <= 0) br(`❌ ValueError: টাকার পরিমাণ ধনাত্মক হতে হবে`); else { bal += a; br(`✔ deposit(${a})`); } };
+  $('#bwd').onclick = () => { const a = +$('#bamt').value; if (a > bal) br(`⚠ withdraw(${a}): ব্যালেন্স অপর্যাপ্ত!`); else { bal -= a; br(`✔ withdraw(${a})`); } };
+  $('#bhack').onclick = () => br(`😈 acc.__balance = 1000000 → নতুন একটি আলাদা attribute তৈরি হলো, আসল private _BankAccount__balance অপরিবর্তিত!`);
+  br('acc = BankAccount("ফাহিম", 1000)');
+});
+</script>
+</body>
+</html>

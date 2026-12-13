@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ৬: সেট ও ডিকশনারি</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<style>
+.venn{max-width:460px;margin:auto}
+.venn .reg{transition:fill .45s ease, opacity .45s;fill:transparent}
+.venn .reg.on{fill:var(--yel);opacity:.85}
+.venn circle{fill:none;stroke-width:3}
+.venn text{font:600 15px "JetBrains Mono","Hind Siliguri",monospace;fill:var(--ink)}
+.venn .lab{font-size:18px;font-weight:700}
+.kv{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.kv div{display:flex;border-radius:10px;overflow:hidden;border:2px solid var(--blue);animation:pop .4s backwards}
+.kv div:nth-child(2){animation-delay:.15s}.kv div:nth-child(3){animation-delay:.3s}.kv div:nth-child(4){animation-delay:.45s}
+.kv span{padding:6px 12px;font:600 15px "JetBrains Mono","Hind Siliguri",monospace}
+.kv span:first-child{background:var(--blue);color:#fff}
+.kv span:last-child{background:var(--card)}
+</style>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">{ }</div>
+  <h1>সেট ও ডিকশনারি</h1>
+  <p>ডুপ্লিকেট ছাড়া অনন্য আইটেমের সংগ্রহ Set, এবং key দিয়ে মান খুঁজে পাওয়ার শক্তিশালী কাঠামো Dictionary।</p>
+  <div class="chips"><span>Set</span><span>Union</span><span>Intersection</span><span>Dict</span><span>get()</span><span>items()</span><span>Nested Dict</span></div>
+</header>
+
+<section class="topic" id="set" data-toc="সেট (Set)">
+  <h2>১. সেট (Set)</h2>
+  <p>সেট লেখা হয় <code>{ }</code> দিয়ে। বৈশিষ্ট্য: <b>ক্রম নেই</b> (ইনডেক্স দিয়ে অ্যাক্সেস করা যায় না), <b>ডুপ্লিকেট থাকে না</b>, আইটেম অবশ্যই অপরিবর্তনীয় টাইপের (int, str, tuple) হতে হবে।</p>
+  <pre><code class="py">s = {"আপেল", "কলা", "চেরি", "আপেল"}
+print(s)               # ডুপ্লিকেট "আপেল" একবারই থাকবে, ক্রম যেকোনো হতে পারে
+print(len(s))          # 3
+print("কলা" in s)      # True
+empty = set()          # খালি সেট; {} লিখলে dict হয়!
+print({1, True, 2})    # {1, 2}  কারণ True == 1</code></pre>
+  <h3>যোগ ও বাদ</h3>
+  <pre><code class="py">s = {"a", "b"}
+s.add("c")                 # একটি যোগ
+s.update(["d", "e"])       # অনেকগুলো যোগ
+s.remove("a")              # না থাকলে KeyError
+s.discard("z")             # না থাকলেও এরর নেই
+x = s.pop()                # যেকোনো একটি বাদ (কোনটি, জানা নেই)</code></pre>
+  <div class="callout tip"><b>দ্রুত ডুপ্লিকেট বাদ</b><code>list(set([1, 2, 2, 3, 3]))</code> → <code>[1, 2, 3]</code>। সেটে খোঁজা (<code>in</code>) লিস্টের চেয়ে অনেক দ্রুত।</div>
+</section>
+
+<section class="topic" id="setops" data-toc="সেট অপারেশন (Venn)">
+  <h2>২. সেট অপারেশন</h2>
+  <div class="tool">
+    <b>⭕ Venn ডায়াগ্রাম: একটি অপারেশন বাছুন</b>
+    <div class="row" id="vops">
+      <button data-v="u">A | B &nbsp;union()</button><button class="ghost" data-v="i">A &amp; B &nbsp;intersection()</button><button class="ghost" data-v="d">A - B &nbsp;difference()</button><button class="ghost" data-v="s">A ^ B &nbsp;symmetric_difference()</button>
+    </div>
+    <svg class="venn" viewBox="0 0 460 280" role="img" aria-label="দুটি সেটের Venn ডায়াগ্রাম">
+      <defs>
+        <clipPath id="cA"><circle cx="170" cy="140" r="110"/></clipPath>
+        <clipPath id="cB"><circle cx="290" cy="140" r="110"/></clipPath>
+        <mask id="mNotB"><rect width="460" height="280" fill="#fff"/><circle cx="290" cy="140" r="110" fill="#000"/></mask>
+        <mask id="mNotA"><rect width="460" height="280" fill="#fff"/><circle cx="170" cy="140" r="110" fill="#000"/></mask>
+      </defs>
+      <circle class="reg" id="rA" cx="170" cy="140" r="110" mask="url(#mNotB)"/>
+      <circle class="reg" id="rB" cx="290" cy="140" r="110" mask="url(#mNotA)"/>
+      <circle class="reg" id="rAB" cx="290" cy="140" r="110" clip-path="url(#cA)"/>
+      <circle cx="170" cy="140" r="110" stroke="#3166c4"/>
+      <circle cx="290" cy="140" r="110" stroke="#159a5b"/>
+      <text class="lab" x="90" y="40">A</text><text class="lab" x="360" y="40">B</text>
+      <text x="95" y="130">1</text><text x="120" y="170">2</text><text x="215" y="130">3</text><text x="222" y="170">4</text><text x="320" y="130">5</text><text x="345" y="170">6</text>
+    </svg>
+    <div class="res" id="vres"></div>
+  </div>
+  <pre><code class="py">A = {1, 2, 3, 4}
+B = {3, 4, 5, 6}
+print(A | B)    # {1, 2, 3, 4, 5, 6}   union: দুটোর সব
+print(A &amp; B)    # {3, 4}               intersection: দুটোতেই আছে
+print(A - B)    # {1, 2}               difference: A-তে আছে, B-তে নেই
+print(A ^ B)    # {1, 2, 5, 6}         symmetric: যেকোনো একটিতে, দুটোতে নয়
+print({1, 2} &lt;= A)   # True  (issubset)</code></pre>
+  <div class="callout"><b>frozenset</b>অপরিবর্তনীয় সেট দরকার হলে <code>frozenset([1, 2])</code>। এটি dict-এর key বা অন্য সেটের আইটেম হতে পারে।</div>
+  <div class="quiz" data-ans="0">
+    <div class="q"><code>{"a", "b", "c"} - {"b", "x"}</code> এর ফল কী?</div>
+    <div class="opts"><button>{'a', 'c'}</button><button>{'a', 'c', 'x'}</button><button>{'b'}</button><button>{'x'}</button></div>
+    <div class="exp">প্রথম সেট থেকে দ্বিতীয় সেটে যা আছে তা বাদ: "b" বাদ যায়, "x" প্রথম সেটে ছিলই না। ফল <code>{'a', 'c'}</code>।</div>
+  </div>
+</section>
+
+<section class="topic" id="dict" data-toc="ডিকশনারি (Dict)">
+  <h2>৩. ডিকশনারি (Dictionary)</h2>
+  <p>ডিকশনারি ডেটা রাখে <b>key: value</b> জোড়ায়। যেমন অভিধানে শব্দ (key) দেখে অর্থ (value) পাই। Python 3.7 থেকে dict ক্রম ধরে রাখে। Key অবশ্যই অনন্য ও অপরিবর্তনীয় (str, int, tuple) হবে।</p>
+  <pre><code class="py">student = {
+    "name": "আয়েশা",
+    "age": 20,
+    "dept": "CSE",
+    "cgpa": 3.85
+}
+print(student["name"])           # আয়েশা
+print(student.get("phone"))      # None  (না থাকলেও এরর নেই)
+print(student.get("phone", "N/A"))   # N/A  (ডিফল্ট মান)
+print(len(student))              # 4</code></pre>
+  <div class="kv"><div><span>"name"</span><span>"আয়েশা"</span></div><div><span>"age"</span><span>20</span></div><div><span>"dept"</span><span>"CSE"</span></div><div><span>"cgpa"</span><span>3.85</span></div></div>
+  <div class="callout warn"><b>[ ] বনাম get()</b><code>student["phone"]</code> লিখলে key না থাকায় <code>KeyError</code> হবে। নিশ্চিত না হলে <code>get()</code> ব্যবহার করুন।</div>
+  <h3>বদলানো, যোগ ও বাদ</h3>
+  <pre><code class="py">student["age"] = 21                    # বদল
+student["phone"] = "01700000000"       # নতুন key যোগ
+student.update({"cgpa": 3.9, "city": "ঢাকা"})
+student.pop("dept")                    # key ধরে বাদ
+student.popitem()                      # শেষে যোগ হওয়াটি বাদ
+del student["phone"]
+print(student)</code></pre>
+  <pre class="out">{'name': 'আয়েশা', 'age': 21, 'cgpa': 3.9}</pre>
+</section>
+
+<section class="topic" id="dictloop" data-toc="ডিকশনারিতে লুপ">
+  <h2>৪. ডিকশনারিতে লুপ</h2>
+  <pre><code class="py">prices = {"চাল": 70, "ডাল": 120, "তেল": 180}
+for item in prices:                 # শুধু key
+    print(item)
+for p in prices.values():           # শুধু value
+    print(p)
+for item, p in prices.items():      # key ও value একসাথে
+    print(f"{item}: {p} টাকা")</code></pre>
+  <pre class="out">চাল
+ডাল
+তেল
+70
+120
+180
+চাল: 70 টাকা
+ডাল: 120 টাকা
+তেল: 180 টাকা</pre>
+  <div class="viz" data-title="ডিকশনারি দিয়ে শব্দ গণনা (word count)">
+<pre class="viz-src">words = ["আম", "জাম", "আম", "লিচু", "আম"]
+count = {}
+for w in words:
+    count[w] = count.get(w, 0) + 1
+print(count)</pre>
+<script type="application/json">[
+{"l":1,"v":{"words":"['আম','জাম','আম','লিচু','আম']"},"n":"৫টি শব্দের লিস্ট।"},
+{"l":2,"v":{"count":"{}"},"n":"খালি ডিকশনারি।"},
+{"l":3,"v":{"w":"'আম'"},"n":"w = 'আম'"},
+{"l":4,"v":{"count":"{'আম': 1}"},"n":"count.get('আম', 0) → নেই তাই 0; 0 + 1 = 1"},
+{"l":3,"v":{"w":"'জাম'"},"n":"w = 'জাম'"},
+{"l":4,"v":{"count":"{'আম': 1, 'জাম': 1}"},"n":"নতুন key 'জাম' = 1"},
+{"l":3,"v":{"w":"'আম'"},"n":"আবার 'আম'"},
+{"l":4,"v":{"count":"{'আম': 2, 'জাম': 1}"},"n":"get দিল 1, তাই 1 + 1 = <b>2</b>"},
+{"l":3,"v":{"w":"'লিচু'"}},
+{"l":4,"v":{"count":"{'আম': 2, 'জাম': 1, 'লিচু': 1}"},"n":"'লিচু' = 1"},
+{"l":3,"v":{"w":"'আম'"}},
+{"l":4,"v":{"count":"{'আম': 3, 'জাম': 1, 'লিচু': 1}"},"n":"'আম' = <b>3</b>"},
+{"l":5,"o":"{'আম': 3, 'জাম': 1, 'লিচু': 1}","n":"শেষ ফল। (একই কাজ collections.Counter দিয়েও করা যায়)"}
+]</script>
+  </div>
+  <h3>Dictionary Comprehension</h3>
+  <pre><code class="py">squares = {n: n * n for n in range(1, 6)}
+print(squares)    # {1: 1, 2: 4, 3: 9, 4: 16, 5: 25}</code></pre>
+</section>
+
+<section class="topic" id="nested" data-toc="নেস্টেড ডিকশনারি">
+  <h2>৫. নেস্টেড ডিকশনারি ও কপি</h2>
+  <p>ডিকশনারির ভেতরে ডিকশনারি বা লিস্ট রাখা যায়। বাস্তব ডেটা (যেমন JSON) প্রায়ই এরকম হয়।</p>
+  <pre><code class="py">school = {
+    "class1": {"name": "রাফি", "roll": 1, "subjects": ["বাংলা", "গণিত"]},
+    "class2": {"name": "তানিয়া", "roll": 2, "subjects": ["ইংরেজি"]}
+}
+print(school["class1"]["name"])            # রাফি
+print(school["class1"]["subjects"][1])     # গণিত
+for key, info in school.items():
+    print(key, "→", info["name"])</code></pre>
+  <pre class="out">রাফি
+গণিত
+class1 → রাফি
+class2 → তানিয়া</pre>
+  <p>কপি করতে <code>d2 = d.copy()</code> অথবা <code>dict(d)</code>। লিস্টের মতোই <code>d2 = d</code> কপি নয়।</p>
+  <h3>দরকারি dict মেথড</h3>
+  <div class="tbl"><table>
+    <tr><th>মেথড</th><th>কাজ</th></tr>
+    <tr><td><code>get(k, default)</code></td><td>নিরাপদে মান পড়া</td></tr>
+    <tr><td><code>keys()</code> / <code>values()</code> / <code>items()</code></td><td>key, value বা জোড়ার view</td></tr>
+    <tr><td><code>update(d2)</code></td><td>অনেকগুলো যোগ/বদল</td></tr>
+    <tr><td><code>pop(k)</code> / <code>popitem()</code></td><td>বাদ দেওয়া</td></tr>
+    <tr><td><code>setdefault(k, v)</code></td><td>না থাকলে v বসায়, থাকলে আগের মান দেয়</td></tr>
+    <tr><td><code>dict.fromkeys(keys, v)</code></td><td>একই মান দিয়ে নতুন dict</td></tr>
+    <tr><td><code>d1 | d2</code></td><td>দুটি dict মেশানো (Python 3.9+)</td></tr>
+  </table></div>
+  <div class="quiz" data-ans="3">
+    <div class="q"><code>d = {"a": 1, "b": 2}; d["a"] = 5; print(len(d), d["a"])</code> এর ফল?</div>
+    <div class="opts"><button>3 5</button><button>2 1</button><button>3 1</button><button>2 5</button></div>
+    <div class="exp">"a" key আগে থেকেই আছে, তাই নতুন key যোগ না হয়ে মান বদলে 5 হয়। দৈর্ঘ্য 2-ই থাকে।</div>
+  </div>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li>দুটি লিস্টে কমন আইটেমগুলো বের করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">a = [1, 2, 3, 4]
+b = [3, 4, 5]
+print(set(a) &amp; set(b))   # {3, 4}</code></pre></details></li>
+    <li>দুটি লিস্ট থেকে dict বানান: names ও marks।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">names = ["রনি", "সুমি", "জয়"]
+marks = [80, 92, 75]
+result = dict(zip(names, marks))
+print(result)</code></pre></details></li>
+    <li>dict-এ সর্বোচ্চ নম্বর পাওয়া ছাত্রের নাম বের করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">result = {"রনি": 80, "সুমি": 92, "জয়": 75}
+top = max(result, key=result.get)
+print(top)   # সুমি</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li>Set: ক্রমহীন, অনন্য; <code>| &amp; - ^</code> অপারেশন।</li>
+    <li>খালি সেট <code>set()</code>, খালি dict <code>{}</code>।</li>
+    <li>Dict: key → value; নিরাপদ অ্যাক্সেস <code>get()</code>।</li>
+    <li>লুপে <code>items()</code> দিয়ে key ও value একসাথে।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  const V = {
+    u: [['rA', 'rB', 'rAB'], 'A | B  →  {1, 2, 3, 4, 5, 6}\n# A অথবা B, যেকোনোটিতে থাকলেই'],
+    i: [['rAB'], 'A & B  →  {3, 4}\n# A এবং B, দুটোতেই থাকতে হবে'],
+    d: [['rA'], 'A - B  →  {1, 2}\n# A-তে আছে কিন্তু B-তে নেই'],
+    s: [['rA', 'rB'], 'A ^ B  →  {1, 2, 5, 6}\n# ঠিক একটিতে আছে, দুটোতে নয়']
+  };
+  const show = k => { $$('.venn .reg').forEach(r => r.classList.toggle('on', V[k][0].includes(r.id)));
+    $('#vres').textContent = 'A = {1, 2, 3, 4}   B = {3, 4, 5, 6}\n' + V[k][1];
+    $$('#vops button').forEach(b => b.classList.toggle('ghost', b.dataset.v !== k)); };
+  $$('#vops button').forEach(b => b.onclick = () => show(b.dataset.v)); show('u');
+});
+</script>
+</body>
+</html>

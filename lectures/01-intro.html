@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ১: পাইথন পরিচিতি ও শুরু</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">&gt;&gt;&gt;</div>
+  <h1>পাইথন পরিচিতি ও শুরু</h1>
+  <p>পাইথন কী, কেন শিখবেন, কিভাবে ইনস্টল ও চালাবেন, পাইথনের লেখার নিয়ম (syntax), print() দিয়ে আউটপুট আর কমেন্ট লেখা।</p>
+  <div class="chips"><span>Intro</span><span>Get Started</span><span>Syntax</span><span>Output</span><span>Comments</span></div>
+</header>
+
+<section class="topic" id="what" data-toc="পাইথন কী?">
+  <h2>১. পাইথন কী?</h2>
+  <p><b>Python</b> একটি জনপ্রিয়, সহজে পড়া যায় এমন <b>high-level প্রোগ্রামিং ল্যাঙ্গুয়েজ</b>। ১৯৯১ সালে <b>Guido van Rossum</b> এটি প্রকাশ করেন। পাইথনের কোড দেখতে প্রায় ইংরেজি বাক্যের মতো, তাই নতুনদের জন্য এটি সবচেয়ে ভালো প্রথম ল্যাঙ্গুয়েজগুলোর একটি।</p>
+  <h3>পাইথন দিয়ে কী কী করা যায়?</h3>
+  <div class="grid3">
+    <div class="card">🌐 <b>ওয়েব ডেভেলপমেন্ট</b><br>Django, Flask, FastAPI দিয়ে সার্ভার-সাইড ওয়েব অ্যাপ।</div>
+    <div class="card">🤖 <b>AI ও মেশিন লার্নিং</b><br>TensorFlow, PyTorch, scikit-learn।</div>
+    <div class="card">📊 <b>ডেটা সায়েন্স</b><br>Pandas, NumPy, Matplotlib দিয়ে ডেটা বিশ্লেষণ ও গ্রাফ।</div>
+    <div class="card">⚙️ <b>অটোমেশন ও স্ক্রিপ্টিং</b><br>ফাইল গোছানো, ওয়েব স্ক্র্যাপিং, রিপোর্ট বানানো।</div>
+    <div class="card">🎮 <b>গেম ও ডেস্কটপ অ্যাপ</b><br>Pygame, Tkinter।</div>
+    <div class="card">🔐 <b>সাইবার সিকিউরিটি</b><br>নেটওয়ার্ক টুল, পেনটেস্টিং স্ক্রিপ্ট।</div>
+  </div>
+  <h3>কেন পাইথন?</h3>
+  <ul>
+    <li>Windows, Mac, Linux, Raspberry Pi: সব প্ল্যাটফর্মে চলে।</li>
+    <li>সিনট্যাক্স সহজ, অন্য ল্যাঙ্গুয়েজের চেয়ে কম লাইনে কাজ হয়।</li>
+    <li>এটি <b>interpreted</b>: কোড লেখার সাথে সাথেই চালানো যায়, আলাদা compile লাগে না। তাই prototype দ্রুত বানানো যায়।</li>
+    <li>Procedural, Object-Oriented ও Functional: তিন ধরনের স্টাইলেই লেখা যায়।</li>
+  </ul>
+  <h3>Interpreter কিভাবে কাজ করে</h3>
+  <div class="flow">
+    <div class="node">hello.py<br><small>আপনার কোড</small></div><div class="arr">➜</div>
+    <div class="node y">Python Interpreter<br><small>লাইন ধরে পড়ে</small></div><div class="arr">➜</div>
+    <div class="node">Bytecode<br><small>.pyc</small></div><div class="arr">➜</div>
+    <div class="node g">আউটপুট<br><small>স্ক্রিনে ফল</small></div>
+  </div>
+  <div class="callout"><b>জেনে রাখুন</b>এই শিটে আমরা <b>Python 3</b> ব্যবহার করব। Python 2 এখন আর আপডেট হয় না, তাই নতুন সব কাজে Python 3।</div>
+</section>
+
+<section class="topic" id="start" data-toc="ইনস্টল ও চালানো">
+  <h2>২. শুরু করা: ইনস্টল ও প্রথম প্রোগ্রাম</h2>
+  <h3>ধাপ ১: পাইথন আছে কিনা দেখুন</h3>
+  <p>Windows-এ Command Prompt বা PowerShell, Mac/Linux-এ Terminal খুলে লিখুন:</p>
+  <pre><code class="py">python --version</code></pre>
+  <pre class="out">Python 3.12.4</pre>
+  <p>যদি না থাকে, <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> থেকে ডাউনলোড করে ইনস্টল করুন। Windows-এ ইনস্টলের সময় <b>"Add Python to PATH"</b> টিক দিতে ভুলবেন না।</p>
+  <h3>ধাপ ২: প্রথম ফাইল লিখুন</h3>
+  <p>যেকোনো এডিটরে (VS Code সবচেয়ে জনপ্রিয়) <code>hello.py</code> নামে ফাইল বানিয়ে লিখুন:</p>
+  <pre data-file="hello.py"><code class="py">print("Hello, World!")</code></pre>
+  <h3>ধাপ ৩: চালান</h3>
+  <pre><code class="py">python hello.py</code></pre>
+  <pre class="out">Hello, World!</pre>
+  <h3>Interactive Mode (REPL)</h3>
+  <p>টার্মিনালে শুধু <code>python</code> লিখলে <code>&gt;&gt;&gt;</code> চিহ্ন আসে। এখানে এক লাইন করে কোড লিখে সাথে সাথে ফল দেখা যায়। ছোট কিছু টেস্ট করার জন্য দারুণ। বের হতে <code>exit()</code> লিখুন।</p>
+  <pre><code class="py">&gt;&gt;&gt; 5 + 3
+8
+&gt;&gt;&gt; print("পাইথন মজার!")
+পাইথন মজার!</code></pre>
+</section>
+
+<section class="topic" id="syntax" data-toc="সিনট্যাক্স ও ইনডেন্টেশন">
+  <h2>৩. পাইথন সিনট্যাক্স ও ইনডেন্টেশন</h2>
+  <p>অন্য অনেক ল্যাঙ্গুয়েজে (C, Java, JavaScript) কোড ব্লক বোঝাতে <code>{ }</code> ব্যবহার হয়। পাইথনে ব্লক বোঝানো হয় <b>ইনডেন্টেশন</b> (লাইনের শুরুর ফাঁকা জায়গা) দিয়ে। এটা শুধু সুন্দর দেখানোর জন্য নয়, <b>বাধ্যতামূলক</b>।</p>
+  <div class="grid2">
+    <div><h4>✅ সঠিক</h4>
+    <pre><code class="py">if 5 &gt; 2:
+    print("পাঁচ দুইয়ের চেয়ে বড়")</code></pre></div>
+    <div><h4>❌ ভুল (IndentationError)</h4>
+    <pre><code class="py">if 5 &gt; 2:
+print("পাঁচ দুইয়ের চেয়ে বড়")</code></pre></div>
+  </div>
+  <ul>
+    <li>সাধারণত <b>৪টি space</b> ব্যবহার করা হয় (এটাই PEP 8 স্ট্যান্ডার্ড)। অন্তত ১টি space লাগবেই।</li>
+    <li>একই ব্লকের সব লাইনে <b>একই পরিমাণ</b> space দিতে হবে।</li>
+    <li><code>:</code> (কোলন) দিয়ে শেষ হওয়া লাইনের পরে নতুন ব্লক শুরু হয়, যেমন <code>if</code>, <code>for</code>, <code>def</code>, <code>class</code>।</li>
+    <li>পাইথনে লাইনের শেষে <code>;</code> লাগে না। এক লাইনে একটি statement লেখাই নিয়ম।</li>
+    <li>পাইথন <b>case-sensitive</b>: <code>Name</code> আর <code>name</code> দুটি আলাদা জিনিস।</li>
+  </ul>
+  <div class="viz" data-title="ইনডেন্টেশন অনুযায়ী কোন লাইন চলে">
+<pre class="viz-src">age = 20
+if age &gt;= 18:
+    print("আপনি ভোট দিতে পারবেন")
+    print("ধন্যবাদ")
+print("প্রোগ্রাম শেষ")</pre>
+<script type="application/json">[
+{"l":1,"v":{"age":"20"},"n":"<b>age</b> নামের ভেরিয়েবলে 20 রাখা হলো।"},
+{"l":2,"n":"শর্ত পরীক্ষা: 20 &gt;= 18? <b>True</b>, তাই ভেতরের ইনডেন্ট করা ব্লকে ঢুকবে।"},
+{"l":3,"o":"আপনি ভোট দিতে পারবেন","n":"৪ space ইনডেন্ট করা এই লাইনটি if-এর ব্লকের অংশ।"},
+{"l":4,"o":"ধন্যবাদ","n":"এটিও একই ইনডেন্টে আছে, তাই if-এর ভেতরে।"},
+{"l":5,"o":"প্রোগ্রাম শেষ","n":"এই লাইনে কোনো ইনডেন্ট নেই, তাই শর্ত যাই হোক এটি সবসময় চলবে।"}
+]</script>
+  </div>
+  <div class="quiz" data-ans="2">
+    <div class="q">পাইথনে কোড ব্লক কিভাবে চিহ্নিত করা হয়?</div>
+    <div class="opts"><button>কোঁকড়া বন্ধনী { } দিয়ে</button><button>সেমিকোলন ; দিয়ে</button><button>ইনডেন্টেশন (space) দিয়ে</button><button>begin ... end দিয়ে</button></div>
+    <div class="exp">পাইথন ইনডেন্টেশন দিয়ে ব্লক চেনে। ভুল ইনডেন্টে <code>IndentationError</code> হয়।</div>
+  </div>
+</section>
+
+<section class="topic" id="output" data-toc="print() দিয়ে আউটপুট">
+  <h2>৪. আউটপুট: print() ফাংশন</h2>
+  <p><code>print()</code> স্ক্রিনে কিছু দেখানোর জন্য সবচেয়ে বেশি ব্যবহৃত ফাংশন। প্রতিটি <code>print()</code> শেষে নিজে থেকে নতুন লাইনে চলে যায়।</p>
+  <pre><code class="py">print("হ্যালো বাংলাদেশ")
+print('সিঙ্গেল কোটও চলে')
+print(25)            # সংখ্যা কোট ছাড়া
+print(10 + 5)        # হিসাব করে ফল দেখায়
+print("বয়স:", 25)    # কমা দিয়ে একাধিক জিনিস</code></pre>
+  <pre class="out">হ্যালো বাংলাদেশ
+সিঙ্গেল কোটও চলে
+25
+15
+বয়স: 25</pre>
+  <h3>sep ও end প্যারামিটার</h3>
+  <p>কমা দিয়ে একাধিক মান দিলে মাঝখানে ডিফল্টভাবে একটি space বসে। <code>sep</code> দিয়ে সেটা বদলানো যায়। আর <code>end</code> দিয়ে লাইনের শেষে কী বসবে (ডিফল্ট <code>"\n"</code> মানে নতুন লাইন) তা ঠিক করা যায়।</p>
+  <pre><code class="py">print("২০২৬", "১২", "১৩", sep="-")
+print("লোড হচ্ছে", end="...")
+print("সম্পন্ন!")</code></pre>
+  <pre class="out">২০২৬-১২-১৩
+লোড হচ্ছে...সম্পন্ন!</pre>
+  <div class="viz" data-title="end= কিভাবে লাইন জোড়া লাগায়">
+<pre class="viz-src">print("A", end=" ")
+print("B", end=" ")
+print("C")
+print("D")</pre>
+<script type="application/json">[
+{"l":1,"o":"A ","n":"end=\" \" দেওয়ায় নতুন লাইনে না গিয়ে একটি space বসল।"},
+{"l":2,"r":"A B ","n":"B নতুন লাইনে না গিয়ে একই লাইনে A-এর পাশে বসল।"},
+{"l":3,"r":"A B C","n":"C-তে end দেওয়া নেই, তাই ডিফল্ট \\n: পুরো লাইন হলো <b>A B C</b> আর কার্সর নতুন লাইনে গেল।"},
+{"l":4,"o":"D","n":"D নতুন লাইনে ছাপা হলো।"}
+]</script>
+  </div>
+  <div class="tool" id="printTool">
+    <b>🧪 নিজে চেষ্টা করুন: print() সিমুলেটর</b>
+    <div class="row"><label>মানগুলো (কমা দিয়ে):</label><input id="pv" value="আম, জাম, কাঁঠাল" style="flex:1"></div>
+    <div class="row"><label>sep =</label><input id="ps" value=" " style="width:90px"><label>end =</label><input id="pe" value="\n" style="width:90px"><button id="pgo">চালাও</button></div>
+    <div class="res" id="pres"></div>
+  </div>
+</section>
+
+<section class="topic" id="comments" data-toc="কমেন্ট">
+  <h2>৫. কমেন্ট (Comments)</h2>
+  <p>কমেন্ট হলো কোডের ভেতরে লেখা নোট, যা পাইথন <b>চালায় না</b>। কোড ব্যাখ্যা করতে, পড়তে সহজ করতে বা সাময়িকভাবে কোনো লাইন বন্ধ রাখতে কমেন্ট ব্যবহার হয়।</p>
+  <h3>এক লাইনের কমেন্ট: #</h3>
+  <pre><code class="py"># এটি একটি কমেন্ট
+print("হ্যালো")  # লাইনের শেষেও কমেন্ট দেওয়া যায়
+# print("এই লাইন চলবে না")</code></pre>
+  <pre class="out">হ্যালো</pre>
+  <h3>একাধিক লাইনের কমেন্ট</h3>
+  <p>পাইথনে আলাদা multi-line কমেন্ট সিনট্যাক্স নেই। হয় প্রতিটি লাইনে <code>#</code> দিন, নয়তো তিনটি কোটের ভেতরে স্ট্রিং লিখুন। কোনো ভেরিয়েবলে না রাখলে পাইথন সেটি উপেক্ষা করে।</p>
+  <pre><code class="py">"""
+এই প্রোগ্রামটি
+দুটি সংখ্যা যোগ করে
+"""
+print(2 + 3)</code></pre>
+  <div class="callout tip"><b>Docstring</b>ফাংশন বা ক্লাসের ঠিক প্রথম লাইনে তিন কোটে লেখা বর্ণনাকে <b>docstring</b> বলে। <code>help()</code> দিয়ে এটি দেখা যায়। লেকচার ৮-এ বিস্তারিত দেখব।</div>
+  <div class="quiz" data-ans="1">
+    <div class="q">নিচের কোডের আউটপুট কী? <code>#print("A")</code> তারপর <code>print("B")</code></div>
+    <div class="opts"><button>A B</button><button>B</button><button>A</button><button>এরর</button></div>
+    <div class="exp">প্রথম লাইনটি <code>#</code> দিয়ে কমেন্ট করা, তাই শুধু <b>B</b> ছাপা হবে।</div>
+  </div>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li>নিজের নাম, বয়স ও শহর তিনটি আলাদা <code>print()</code> দিয়ে দেখান।
+      <details class="sol"><summary>সমাধান দেখুন</summary><pre><code class="py">print("নাম: সাকিব")
+print("বয়স: 22")
+print("শহর: ঢাকা")</code></pre></details></li>
+    <li>একটি মাত্র <code>print()</code> দিয়ে <code>10/12/2026</code> ছাপান (sep ব্যবহার করে)।
+      <details class="sol"><summary>সমাধান দেখুন</summary><pre><code class="py">print(10, 12, 2026, sep="/")</code></pre></details></li>
+    <li>দুটি <code>print()</code> দিয়ে একই লাইনে "পাইথন শিখছি" লিখুন।
+      <details class="sol"><summary>সমাধান দেখুন</summary><pre><code class="py">print("পাইথন", end=" ")
+print("শিখছি")</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li>পাইথন সহজ, interpreted, বহুমুখী ল্যাঙ্গুয়েজ।</li>
+    <li><code>python file.py</code> দিয়ে ফাইল চালানো হয়।</li>
+    <li>ইনডেন্টেশন বাধ্যতামূলক, সাধারণত ৪ space।</li>
+    <li><code>print()</code>-এর <code>sep</code> ও <code>end</code> দিয়ে আউটপুট নিয়ন্ত্রণ করা যায়।</li>
+    <li><code>#</code> দিয়ে কমেন্ট, তিন কোট দিয়ে docstring।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  const run = () => {
+    const unesc = s => s.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+    const vals = $('#pv').value.split(',').map(s => s.trim());
+    const out = vals.join(unesc($('#ps').value)) + unesc($('#pe').value);
+    $('#pres').textContent = `print(${vals.map(v => JSON.stringify(v)).join(', ')}, sep="${$('#ps').value}", end="${$('#pe').value}")\n───────────\n` + out.replace(/\n$/, '⏎');
+  };
+  $('#pgo').onclick = run; run();
+});
+</script>
+</body>
+</html>

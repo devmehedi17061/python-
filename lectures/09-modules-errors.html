@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ৯: মডিউল, লাইব্রেরি ও এরর হ্যান্ডলিং</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<style>
+.rx-out{font:16px/1.9 "JetBrains Mono",monospace;background:var(--pan);border-radius:10px;padding:10px 14px;white-space:pre-wrap;word-break:break-word}
+.rx-out mark{background:var(--yel);color:#111;border-radius:4px;padding:1px 2px;animation:pop .3s}
+.clock{font:700 clamp(26px,5vw,40px) "JetBrains Mono",monospace;color:var(--blue)}
+.tryflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:700px){.tryflow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tryflow div{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-weight:600;transition:all .35s;background:var(--card)}
+.tryflow div small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.tryflow div.run{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--card));transform:translateY(-4px)}
+.tryflow div.skip{opacity:.35}
+.tryflow div.err{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,var(--card))}
+</style>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">import</div>
+  <h1>মডিউল, লাইব্রেরি ও এরর হ্যান্ডলিং</h1>
+  <p>কোড ভাগ করে মডিউল বানানো, pip দিয়ে লাইব্রেরি ইনস্টল, math, datetime, json, re এর মতো দরকারি মডিউল এবং try/except দিয়ে এরর সামলানো।</p>
+  <div class="chips"><span>Modules</span><span>PIP</span><span>VirtualEnv</span><span>Math</span><span>Dates</span><span>JSON</span><span>RegEx</span><span>try/except</span></div>
+</header>
+
+<section class="topic" id="modules" data-toc="মডিউল">
+  <h2>১. মডিউল (Modules)</h2>
+  <p>মডিউল হলো একটি <code>.py</code> ফাইল যার ভেতরে ফাংশন, ক্লাস বা ভেরিয়েবল আছে। অন্য ফাইল থেকে <code>import</code> করে সেগুলো ব্যবহার করা যায়। এতে কোড গোছানো ও পুনঃব্যবহারযোগ্য হয়।</p>
+  <div class="grid2">
+    <div><pre data-file="mymodule.py"><code class="py">PI = 3.1416
+
+def greet(name):
+    return f"হ্যালো, {name}!"
+
+def area(r):
+    return PI * r * r</code></pre></div>
+    <div><pre data-file="main.py"><code class="py">import mymodule
+print(mymodule.greet("তুষার"))
+
+import mymodule as mm          # ছোট নাম
+print(mm.area(2))
+
+from mymodule import PI, greet # নির্দিষ্টগুলো
+print(PI, greet("নীলা"))</code></pre></div>
+  </div>
+  <pre class="out">হ্যালো, তুষার!
+12.5664
+3.1416 হ্যালো, নীলা!</pre>
+  <h3>if __name__ == "__main__"</h3>
+  <p>একটি ফাইল সরাসরি চালালে <code>__name__</code> হয় <code>"__main__"</code>; import করলে হয় ফাইলের নাম। তাই টেস্ট কোড এর ভেতরে রাখলে import করার সময় চলবে না।</p>
+  <pre><code class="py">def main():
+    print("সরাসরি চালানো হয়েছে")
+
+if __name__ == "__main__":
+    main()</code></pre>
+  <p>একটি মডিউলের ভেতরে কী কী আছে দেখতে: <code>dir(math)</code>। সাহায্য পেতে: <code>help(math.sqrt)</code>।</p>
+</section>
+
+<section class="topic" id="pip" data-toc="PIP ও VirtualEnv">
+  <h2>২. PIP ও Virtual Environment</h2>
+  <p><b>PIP</b> হলো পাইথনের প্যাকেজ ম্যানেজার। PyPI (pypi.org) থেকে হাজার হাজার লাইব্রেরি এক কমান্ডে ইনস্টল করা যায়।</p>
+  <pre data-file="terminal"><code class="py">pip --version
+pip install requests          # ইনস্টল
+pip install pandas==2.2.0     # নির্দিষ্ট ভার্সন
+pip list                      # ইনস্টল করা সব
+pip uninstall requests        # মুছে ফেলা
+pip freeze &gt; requirements.txt # প্রজেক্টের সব প্যাকেজের তালিকা
+pip install -r requirements.txt</code></pre>
+  <h3>Virtual Environment (venv)</h3>
+  <p>প্রতিটি প্রজেক্টের জন্য আলাদা, বিচ্ছিন্ন পাইথন পরিবেশ। এতে এক প্রজেক্টের লাইব্রেরি ভার্সন অন্য প্রজেক্টে ঝামেলা করে না।</p>
+  <div class="flow"><div class="node">python -m venv .venv<br><small>তৈরি</small></div><div class="arr">➜</div><div class="node y">activate<br><small>চালু</small></div><div class="arr">➜</div><div class="node">pip install ...<br><small>শুধু এই প্রজেক্টে</small></div><div class="arr">➜</div><div class="node g">deactivate<br><small>বন্ধ</small></div></div>
+  <pre data-file="terminal"><code class="py">python -m venv .venv
+.venv\Scripts\activate        # Windows
+source .venv/bin/activate     # Mac / Linux
+deactivate</code></pre>
+</section>
+
+<section class="topic" id="math" data-toc="Math">
+  <h2>৩. Math: গণিতের ফাংশন</h2>
+  <pre><code class="py">print(min(5, 10, 25), max(5, 10, 25))   # 5 25   (বিল্ট-ইন)
+print(abs(-7.25), pow(4, 3))            # 7.25 64
+print(round(3.14159, 2))                # 3.14
+
+import math
+print(math.sqrt(64))      # 8.0   বর্গমূল
+print(math.ceil(1.4))     # 2     উপরের দিকে
+print(math.floor(1.6))    # 1     নিচের দিকে
+print(math.pi)            # 3.141592653589793
+print(math.factorial(5))  # 120
+print(math.gcd(12, 18))   # 6     গসাগু</code></pre>
+  <div class="tool">
+    <b>🧪 ceil / floor / round / int তুলনা</b>
+    <div class="row"><label>x =</label><input type="range" id="mx" min="-30" max="30" value="17" step="1" style="flex:1"><b id="mxv" style="font:700 20px 'JetBrains Mono';min-width:60px"></b></div>
+    <div class="res" id="mres"></div>
+  </div>
+</section>
+
+<section class="topic" id="dates" data-toc="Dates (datetime)">
+  <h2>৪. Dates: তারিখ ও সময়</h2>
+  <pre><code class="py">import datetime
+
+now = datetime.datetime.now()
+print(now)                         # 2026-12-13 10:45:12.345678
+print(now.year, now.month, now.day)
+print(now.strftime("%d/%m/%Y"))    # 13/12/2026
+print(now.strftime("%A, %d %B"))   # Sunday, 13 December
+
+bday = datetime.datetime(2000, 5, 17)
+age_days = (now - bday).days       # দুই তারিখের পার্থক্য
+print(age_days)
+next_week = now + datetime.timedelta(days=7)</code></pre>
+  <div class="tool">
+    <b>🕒 লাইভ strftime: আপনার কম্পিউটারের সময়</b>
+    <div class="clock" id="clk"></div>
+    <div class="tbl" style="margin-top:10px"><table id="ftab"><tr><th>কোড</th><th>মানে</th><th>এখনকার মান</th></tr></table></div>
+  </div>
+</section>
+
+<section class="topic" id="json" data-toc="JSON">
+  <h2>৫. JSON</h2>
+  <p>JSON হলো ডেটা আদান-প্রদানের জনপ্রিয় টেক্সট ফরম্যাট (API, কনফিগ ফাইল)। পাইথনের <code>json</code> মডিউল দিয়ে রূপান্তর করা যায়।</p>
+  <div class="flow"><div class="node">JSON স্ট্রিং<br><small>'{"name": "Ali"}'</small></div><div class="arr">⇄</div><div class="node y">loads() / dumps()</div><div class="arr">⇄</div><div class="node g">Python dict<br><small>{'name': 'Ali'}</small></div></div>
+  <pre><code class="py">import json
+
+text = '{"name": "আলী", "age": 30, "skills": ["Python", "SQL"]}'
+data = json.loads(text)            # JSON → dict
+print(data["skills"][0])           # Python
+
+person = {"name": "মিতু", "married": False, "pets": None}
+s = json.dumps(person, ensure_ascii=False, indent=2)   # dict → JSON
+print(s)</code></pre>
+  <pre class="out">Python
+{
+  "name": "মিতু",
+  "married": false,
+  "pets": null
+}</pre>
+  <div class="tbl"><table><tr><th>Python</th><th>JSON</th></tr>
+    <tr><td>dict</td><td>object</td></tr><tr><td>list, tuple</td><td>array</td></tr><tr><td>str</td><td>string</td></tr><tr><td>int, float</td><td>number</td></tr><tr><td>True / False</td><td>true / false</td></tr><tr><td>None</td><td>null</td></tr></table></div>
+  <p class="small">ফাইলে লেখা/পড়ার জন্য <code>json.dump(data, f)</code> ও <code>json.load(f)</code> (লেকচার ১১)।</p>
+</section>
+
+<section class="topic" id="regex" data-toc="RegEx">
+  <h2>৬. RegEx (Regular Expression)</h2>
+  <p>টেক্সটের মধ্যে নির্দিষ্ট pattern খুঁজে বের করার শক্তিশালী উপায়। যেমন ইমেইল, ফোন নম্বর, তারিখ খোঁজা।</p>
+  <pre><code class="py">import re
+txt = "আমার নম্বর 01712345678 আর অফিসের 01898765432"
+print(re.findall(r"01\d{9}", txt))      # সব মিল একটি লিস্টে
+m = re.search(r"\d+", txt)              # প্রথম মিল
+print(m.group(), m.span())
+print(re.sub(r"\d", "*", "pin 4821"))   # বদল
+print(re.split(r"\s+", "a  b   c"))     # ভাগ</code></pre>
+  <pre class="out">['01712345678', '01898765432']
+01712345678 (11, 22)
+pin ****
+['a', 'b', 'c']</pre>
+  <div class="tbl"><table>
+    <tr><th>চিহ্ন</th><th>মানে</th><th>চিহ্ন</th><th>মানে</th></tr>
+    <tr><td><code>.</code></td><td>যেকোনো একটি অক্ষর</td><td><code>\d</code></td><td>অঙ্ক (0-9)</td></tr>
+    <tr><td><code>^</code> / <code>$</code></td><td>শুরু / শেষ</td><td><code>\w</code></td><td>অক্ষর, অঙ্ক বা _</td></tr>
+    <tr><td><code>*</code></td><td>০ বা বেশি</td><td><code>\s</code></td><td>space/ট্যাব/নতুন লাইন</td></tr>
+    <tr><td><code>+</code></td><td>১ বা বেশি</td><td><code>[a-z]</code></td><td>সেটের যেকোনো একটি</td></tr>
+    <tr><td><code>?</code></td><td>০ বা ১</td><td><code>{n,m}</code></td><td>n থেকে m বার</td></tr>
+    <tr><td><code>|</code></td><td>অথবা</td><td><code>( )</code></td><td>গ্রুপ</td></tr>
+  </table></div>
+  <div class="tool">
+    <b>🔍 লাইভ RegEx টেস্টার (re.findall)</b>
+    <div class="row"><label>pattern r"</label><input id="rp" value="[\w.]+@\w+\.\w+" style="flex:1"><label>"</label></div>
+    <div class="row" id="rpre"></div>
+    <textarea id="rt" rows="3" style="width:100%;font:15px 'JetBrains Mono',monospace;border:1.5px solid var(--line);border-radius:9px;padding:8px;background:var(--bg);color:var(--ink)">যোগাযোগ: info@school.edu অথবা rahim.k@gmail.com, ফোন 01712345678, তারিখ 13-12-2026</textarea>
+    <div class="rx-out" id="rout"></div>
+    <div class="res" id="rres" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section class="topic" id="try" data-toc="try / except">
+  <h2>৭. এরর হ্যান্ডলিং: try ... except</h2>
+  <p>প্রোগ্রাম চলার সময় এরর (exception) হলে সাধারণত প্রোগ্রাম থেমে যায়। <code>try/except</code> দিয়ে এরর ধরে সুন্দরভাবে সামলানো যায়।</p>
+  <div class="tryflow" id="tflow">
+    <div data-k="try">try<small>ঝুঁকিপূর্ণ কোড</small></div>
+    <div data-k="except">except<small>এরর হলে</small></div>
+    <div data-k="else">else<small>এরর না হলে</small></div>
+    <div data-k="finally">finally<small>সবসময়</small></div>
+  </div>
+  <div class="tool">
+    <b>🧪 সংখ্যা দিন, দেখুন কোন ব্লক চলে: 100 / int(x)</b>
+    <div class="row"><label>x =</label><input id="tx" value="5" style="width:120px"><button id="tgo">চালাও</button><button class="ghost" data-t="0">0</button><button class="ghost" data-t="abc">abc</button><button class="ghost" data-t="4">4</button></div>
+    <div class="res" id="tres"></div>
+  </div>
+  <pre><code class="py">try:
+    x = int(input("একটি সংখ্যা: "))
+    result = 100 / x
+except ValueError:
+    print("এটি সংখ্যা নয়!")
+except ZeroDivisionError:
+    print("শূন্য দিয়ে ভাগ করা যায় না!")
+except Exception as e:          # বাকি যেকোনো এরর
+    print("অন্য এরর:", e)
+else:
+    print("ফলাফল:", result)
+finally:
+    print("প্রোগ্রাম শেষ")</code></pre>
+  <h3>নিজে এরর তৈরি: raise</h3>
+  <pre><code class="py">def set_age(age):
+    if age &lt; 0:
+        raise ValueError("বয়স ঋণাত্মক হতে পারে না")
+    return age
+
+try:
+    set_age(-5)
+except ValueError as e:
+    print("ধরা পড়েছে:", e)</code></pre>
+  <pre class="out">ধরা পড়েছে: বয়স ঋণাত্মক হতে পারে না</pre>
+  <h3>নিজস্ব Exception ক্লাস</h3>
+  <pre><code class="py">class InsufficientBalance(Exception):
+    pass
+
+balance = 500
+try:
+    if 800 &gt; balance:
+        raise InsufficientBalance("ব্যালেন্স যথেষ্ট নয়")
+except InsufficientBalance as e:
+    print(e)</code></pre>
+  <div class="tbl"><table><tr><th>সাধারণ Exception</th><th>কখন হয়</th></tr>
+    <tr><td><code>SyntaxError</code></td><td>কোড লেখায় ভুল</td></tr>
+    <tr><td><code>NameError</code></td><td>অজানা ভেরিয়েবল</td></tr>
+    <tr><td><code>TypeError</code></td><td>ভুল টাইপে কাজ ("a" + 1)</td></tr>
+    <tr><td><code>ValueError</code></td><td>টাইপ ঠিক, মান ভুল (int("abc"))</td></tr>
+    <tr><td><code>IndexError</code> / <code>KeyError</code></td><td>লিস্টে ইনডেক্স / dict-এ key নেই</td></tr>
+    <tr><td><code>ZeroDivisionError</code></td><td>শূন্য দিয়ে ভাগ</td></tr>
+    <tr><td><code>FileNotFoundError</code></td><td>ফাইল নেই</td></tr>
+  </table></div>
+  <div class="quiz" data-ans="3">
+    <div class="q">try ব্লকে কোনো এরর না হলে কোন ব্লকগুলো চলবে?</div>
+    <div class="opts"><button>শুধু except</button><button>except ও finally</button><button>শুধু finally</button><button>else ও finally</button></div>
+    <div class="exp">এরর না হলে except বাদ যায়; else চলে, আর finally সবসময় চলে।</div>
+  </div>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li>ব্যবহারকারী সঠিক সংখ্যা না দেওয়া পর্যন্ত বারবার ইনপুট চান।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">while True:
+    try:
+        n = int(input("সংখ্যা দিন: "))
+        break
+    except ValueError:
+        print("আবার চেষ্টা করুন")
+print("আপনি দিয়েছেন", n)</code></pre></details></li>
+    <li>জন্মতারিখ থেকে বয়স (বছর) বের করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">from datetime import date
+b = date(2001, 8, 15)
+t = date.today()
+age = t.year - b.year - ((t.month, t.day) &lt; (b.month, b.day))
+print(age)</code></pre></details></li>
+    <li>একটি টেক্সট থেকে সব ইমেইল বের করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">import re
+txt = "a@x.com, b.c@y.org এবং ভুল@"
+print(re.findall(r"[\w.]+@\w+\.\w+", txt))</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li><code>import</code>, <code>as</code>, <code>from ... import</code> দিয়ে মডিউল ব্যবহার।</li>
+    <li><code>pip install</code> দিয়ে লাইব্রেরি; প্রতিটি প্রজেক্টে venv।</li>
+    <li>math, datetime, json, re: দৈনন্দিন কাজের মডিউল।</li>
+    <li>try → except → else → finally; <code>raise</code> দিয়ে নিজে এরর।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  // math
+  const mm = () => { const x = +$('#mx').value / 10; $('#mxv').textContent = x.toFixed(1);
+    const pyRound = v => { const f = Math.floor(v), d = v - f; if (Math.abs(d - .5) < 1e-9) return f % 2 === 0 ? f : f + 1; return Math.round(v); };
+    $('#mres').textContent = `math.ceil(${x.toFixed(1)})  = ${Math.ceil(x)}     ↑ উপরের পূর্ণসংখ্যা\nmath.floor(${x.toFixed(1)}) = ${Math.floor(x)}     ↓ নিচের পূর্ণসংখ্যা\nround(${x.toFixed(1)})      = ${pyRound(x)}     ≈ নিকটতম (০.৫ হলে জোড় সংখ্যার দিকে)\nint(${x.toFixed(1)})        = ${Math.trunc(x)}     ✂ দশমিক কেটে ফেলে`; };
+  $('#mx').oninput = mm; mm();
+  // clock
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const p2 = n => String(n).padStart(2, '0');
+  const F = [['%Y', 'পূর্ণ সাল', d => d.getFullYear()], ['%y', 'সালের শেষ দুই অঙ্ক', d => p2(d.getFullYear() % 100)], ['%m', 'মাস (01-12)', d => p2(d.getMonth() + 1)], ['%B', 'মাসের নাম', d => MON[d.getMonth()]], ['%b', 'মাসের সংক্ষিপ্ত নাম', d => MON[d.getMonth()].slice(0, 3)], ['%d', 'দিন (01-31)', d => p2(d.getDate())], ['%A', 'বারের নাম', d => DAYS[d.getDay()]], ['%a', 'সংক্ষিপ্ত বার', d => DAYS[d.getDay()].slice(0, 3)], ['%H', 'ঘণ্টা (00-23)', d => p2(d.getHours())], ['%I', 'ঘণ্টা (01-12)', d => p2(d.getHours() % 12 || 12)], ['%p', 'AM/PM', d => d.getHours() < 12 ? 'AM' : 'PM'], ['%M', 'মিনিট', d => p2(d.getMinutes())], ['%S', 'সেকেন্ড', d => p2(d.getSeconds())]];
+  $('#ftab').innerHTML += F.map(([c, m]) => `<tr><td><code>${c}</code></td><td>${m}</td><td class="fv"></td></tr>`).join('');
+  const tick = () => { const d = new Date(); $('#clk').textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; $$('#ftab .fv').forEach((td, i) => td.textContent = F[i][2](d)); };
+  tick(); setInterval(tick, 1000);
+  // regex
+  const PRE = [['ইমেইল', '[\\w.]+@\\w+\\.\\w+'], ['মোবাইল', '01\\d{9}'], ['তারিখ', '\\d{2}-\\d{2}-\\d{4}'], ['সব সংখ্যা', '\\d+'], ['ইংরেজি শব্দ', '[A-Za-z]+']];
+  $('#rpre').innerHTML = PRE.map(([n]) => `<button class="ghost">${n}</button>`).join('');
+  $$('#rpre button').forEach((b, i) => b.onclick = () => { $('#rp').value = PRE[i][1]; rx(); });
+  const rx = () => { const t = $('#rt').value; let re;
+    try { re = new RegExp($('#rp').value, 'gu'); } catch (e) { $('#rout').textContent = t; $('#rres').textContent = 're.error: ভুল pattern'; return; }
+    const ms = []; let html = '', last = 0;
+    for (const m of t.matchAll(re)){ if (!m[0]) continue; ms.push(m[0]); html += esc(t.slice(last, m.index)) + `<mark>${esc(m[0])}</mark>`; last = m.index + m[0].length; }
+    $('#rout').innerHTML = html + esc(t.slice(last));
+    $('#rres').textContent = `>>> re.findall(r"${$('#rp').value}", txt)\n[${ms.map(m => `'${m}'`).join(', ')}]   # ${ms.length}টি মিল`; };
+  $('#rp').oninput = rx; $('#rt').oninput = rx; rx();
+  // try flow
+  let ft;
+  const tr = v => { clearTimeout(ft); const boxes = $$('#tflow div'); boxes.forEach(b => b.className = '');
+    let path, out, et = '';
+    if (!/^\s*-?\d+\s*$/.test(v)){ et = 'ValueError'; out = 'এটি সংখ্যা নয়!'; }
+    else if (+v === 0){ et = 'ZeroDivisionError'; out = 'শূন্য দিয়ে ভাগ করা যায় না!'; }
+    path = et ? ['try', 'except', 'finally'] : ['try', 'else', 'finally'];
+    const lines = [`x = "${v}"`]; let i = 0;
+    const go = () => { if (i >= 4){ return; } const k = ['try', 'except', 'else', 'finally'][i], b = boxes[i];
+      if (path.includes(k)){ b.className = k === 'try' && et ? 'err' : 'run';
+        if (k === 'try') lines.push(et ? `try:  ❌ ${et} উঠল!` : `try:  result = 100 / ${+v} = ${+(100 / +v).toFixed(4)}`);
+        if (k === 'except') lines.push(`except ${et}:  print("${out}")`);
+        if (k === 'else') lines.push(`else:  print("ফলাফল:", ${+(100 / +v).toFixed(4)})`);
+        if (k === 'finally') lines.push('finally:  print("প্রোগ্রাম শেষ")');
+      } else b.className = 'skip';
+      $('#tres').textContent = lines.join('\n'); i++; ft = setTimeout(go, 550); };
+    go(); };
+  $('#tgo').onclick = () => tr($('#tx').value);
+  $$('[data-t]').forEach(b => b.onclick = () => { $('#tx').value = b.dataset.t; tr(b.dataset.t); });
+  tr('5');
+});
+</script>
+</body>
+</html>

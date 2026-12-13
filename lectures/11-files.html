@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ১১: ফাইল হ্যান্ডলিং</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<style>
+.fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.fs{grid-template-columns:minmax(0,1fr)}}
+.file{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.file .fh{display:flex;justify-content:space-between;padding:6px 12px;background:var(--pan);font:600 13.5px "JetBrains Mono",monospace}
+.file .fc{font:14.5px/1.7 "JetBrains Mono","Hind Siliguri",monospace;padding:10px 12px;min-height:130px;white-space:pre-wrap}
+.file .fc .added{background:color-mix(in srgb,var(--green) 25%,transparent);animation:pop .4s}
+.file.missing .fc{color:var(--mute);font-style:italic}
+.file.flash{animation:fflash .6s}
+@keyframes fflash{50%{border-color:var(--yel);box-shadow:0 0 0 4px color-mix(in srgb,var(--yel) 40%,transparent)}}
+.ptr{font:15px/1.9 "JetBrains Mono",monospace;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:12px 14px;white-space:pre-wrap;word-break:break-all}
+.ptr .rd{background:rgba(63,208,138,.25);color:#b9f5c4}
+.ptr .cur{display:inline-block;width:2px;height:1.2em;background:var(--yel);vertical-align:-3px;animation:blink 1s steps(1) infinite;margin:0 -1px}
+@keyframes blink{50%{opacity:0}}
+</style>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">open()</div>
+  <h1>ফাইল হ্যান্ডলিং</h1>
+  <p>ফাইল খোলা, পড়া, লেখা, যোগ করা ও মোছা। with স্টেটমেন্ট, ফাইল পয়েন্টার, CSV ও JSON ফাইল এবং আধুনিক pathlib।</p>
+  <div class="chips"><span>open()</span><span>Modes</span><span>read()</span><span>write()</span><span>with</span><span>os</span><span>CSV</span><span>JSON</span><span>pathlib</span></div>
+</header>
+
+<section class="topic" id="open" data-toc="open() ও মোড">
+  <h2>১. open() ফাংশন ও মোড</h2>
+  <p>ফাইল নিয়ে কাজের মূল ফাংশন <code>open(filename, mode)</code>। মোড বলে দেয় ফাইলটি দিয়ে কী করা হবে।</p>
+  <div class="tbl"><table>
+    <tr><th>মোড</th><th>নাম</th><th>ফাইল না থাকলে</th><th>ফাইল থাকলে</th></tr>
+    <tr><td><code>"r"</code></td><td>Read (ডিফল্ট)</td><td>❌ FileNotFoundError</td><td>পড়ে</td></tr>
+    <tr><td><code>"w"</code></td><td>Write</td><td>নতুন তৈরি করে</td><td>⚠️ আগের সব মুছে নতুন করে লেখে</td></tr>
+    <tr><td><code>"a"</code></td><td>Append</td><td>নতুন তৈরি করে</td><td>শেষে যোগ করে</td></tr>
+    <tr><td><code>"x"</code></td><td>Create</td><td>নতুন তৈরি করে</td><td>❌ FileExistsError</td></tr>
+  </table></div>
+  <p>এর সাথে যোগ করা যায় <code>"t"</code> (text, ডিফল্ট) বা <code>"b"</code> (binary, যেমন ছবি): <code>"rb"</code>, <code>"wb"</code>। পড়া-লেখা দুটোই: <code>"r+"</code>।</p>
+  <div class="callout warn"><b>বাংলা টেক্সটের জন্য encoding</b>Windows-এ বাংলা লেখা ঠিকমতো রাখতে সবসময় <code>encoding="utf-8"</code> দিন: <code>open("a.txt", "w", encoding="utf-8")</code>।</div>
+</section>
+
+<section class="topic" id="sim" data-toc="ফাইল সিমুলেটর">
+  <h2>২. মোড নিয়ে হাতে-কলমে পরীক্ষা</h2>
+  <div class="tool">
+    <b>💾 ভার্চুয়াল ফাইল সিমুলেটর: notes.txt</b>
+    <div class="row"><label>লেখা:</label><input id="ftxt" value="নতুন লাইন" style="flex:1"></div>
+    <div class="row"><button data-m="w">open("notes.txt", "w") + write</button><button data-m="a">"a" + write</button><button data-m="x" class="ghost">"x" + write</button><button data-m="r" class="ghost">"r" + read()</button><button data-m="del" class="ghost">os.remove()</button></div>
+    <div class="fs">
+      <div class="file" id="fbox"><div class="fh"><span>📄 notes.txt</span><span id="fsz"></span></div><div class="fc" id="fcon"></div></div>
+      <div class="res" id="fres" style="min-height:160px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="read" data-toc="ফাইল পড়া">
+  <h2>৩. ফাইল পড়া</h2>
+  <p>ধরি <code>demo.txt</code> ফাইলে আছে:</p>
+  <pre class="out">হ্যালো!
+পাইথন দিয়ে ফাইল পড়ছি।
+শুভকামনা!</pre>
+  <pre><code class="py">f = open("demo.txt", "r", encoding="utf-8")
+print(f.read())          # পুরো ফাইল একটি স্ট্রিং
+f.close()                # কাজ শেষে বন্ধ করা জরুরি
+
+f = open("demo.txt", encoding="utf-8")
+print(f.read(5))         # প্রথম ৫টি অক্ষর
+print(f.readline())      # বর্তমান লাইনের বাকি অংশ
+print(f.readlines())     # বাকি সব লাইন একটি লিস্টে
+f.close()</code></pre>
+  <h3>লাইন ধরে লুপ (বড় ফাইলের জন্য সেরা)</h3>
+  <pre><code class="py">with open("demo.txt", encoding="utf-8") as f:
+    for i, line in enumerate(f, 1):
+        print(i, line.strip())     # strip() লাইনের শেষের \n বাদ দেয়</code></pre>
+  <pre class="out">1 হ্যালো!
+2 পাইথন দিয়ে ফাইল পড়ছি।
+3 শুভকামনা!</pre>
+  <div class="tool">
+    <b>📍 ফাইল পয়েন্টার অ্যানিমেশন: পড়ার সাথে কার্সর কিভাবে এগোয়</b>
+    <div class="row"><button data-p="read5">f.read(5)</button><button data-p="readline">f.readline()</button><button data-p="read">f.read()</button><button class="ghost" data-p="seek">f.seek(0)</button><button class="ghost" data-p="tell">f.tell()</button></div>
+    <div class="ptr" id="ptr"></div>
+    <div class="res" id="pres" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section class="topic" id="with" data-toc="with স্টেটমেন্ট">
+  <h2>৪. with স্টেটমেন্ট (প্রস্তাবিত পদ্ধতি)</h2>
+  <p><code>with</code> ব্যবহার করলে ব্লক শেষ হলে ফাইল <b>নিজে থেকেই বন্ধ</b> হয়, এমনকি মাঝে এরর হলেও। তাই আলাদা <code>close()</code> লাগে না।</p>
+  <div class="grid2">
+    <div><h4>❌ পুরনো পদ্ধতি</h4><pre><code class="py">f = open("a.txt", "w")
+f.write("hi")
+# এখানে এরর হলে ফাইল খোলাই থাকবে!
+f.close()</code></pre></div>
+    <div><h4>✅ with</h4><pre><code class="py">with open("a.txt", "w") as f:
+    f.write("hi")
+# এখানে f স্বয়ংক্রিয়ভাবে বন্ধ
+print(f.closed)   # True</code></pre></div>
+  </div>
+</section>
+
+<section class="topic" id="write" data-toc="ফাইলে লেখা">
+  <h2>৫. ফাইলে লেখা ও যোগ করা</h2>
+  <pre><code class="py">with open("diary.txt", "w", encoding="utf-8") as f:
+    f.write("প্রথম দিন: পাইথন শুরু করলাম\n")     # write() নিজে \n দেয় না
+    f.writelines(["দ্বিতীয় দিন: লুপ\n", "তৃতীয় দিন: ফাংশন\n"])
+
+with open("diary.txt", "a", encoding="utf-8") as f:
+    f.write("চতুর্থ দিন: OOP\n")                 # শেষে যোগ
+
+with open("diary.txt", encoding="utf-8") as f:
+    print(f.read())</code></pre>
+  <pre class="out">প্রথম দিন: পাইথন শুরু করলাম
+দ্বিতীয় দিন: লুপ
+তৃতীয় দিন: ফাংশন
+চতুর্থ দিন: OOP</pre>
+  <p><code>print()</code> দিয়েও ফাইলে লেখা যায়: <code>print("হ্যালো", file=f)</code>।</p>
+</section>
+
+<section class="topic" id="delete" data-toc="ফাইল মোছা ও os">
+  <h2>৬. ফাইল মোছা ও os মডিউল</h2>
+  <pre><code class="py">import os
+
+if os.path.exists("diary.txt"):    # আগে দেখে নিন আছে কিনা
+    os.remove("diary.txt")
+else:
+    print("ফাইলটি নেই")
+
+os.mkdir("reports")                 # ফোল্ডার তৈরি
+print(os.listdir("."))              # বর্তমান ফোল্ডারের সব ফাইল
+os.rename("old.txt", "new.txt")     # নাম বদল
+os.rmdir("reports")                 # খালি ফোল্ডার মোছা</code></pre>
+  <h3>আধুনিক পদ্ধতি: pathlib</h3>
+  <pre><code class="py">from pathlib import Path
+
+p = Path("data") / "notes.txt"      # / দিয়ে পাথ জোড়া, সব OS এ কাজ করে
+p.parent.mkdir(exist_ok=True)
+p.write_text("হ্যালো pathlib", encoding="utf-8")
+print(p.read_text(encoding="utf-8"))
+print(p.name, p.suffix, p.exists())  # notes.txt .txt True
+for f in Path(".").glob("*.py"):     # সব .py ফাইল
+    print(f)</code></pre>
+</section>
+
+<section class="topic" id="csvjson" data-toc="CSV ও JSON ফাইল">
+  <h2>৭. CSV ও JSON ফাইল</h2>
+  <h3>CSV (Excel-এর মতো টেবিল ডেটা)</h3>
+  <pre><code class="py">import csv
+
+rows = [["নাম", "নম্বর"], ["রিমা", 88], ["সজীব", 76]]
+with open("marks.csv", "w", newline="", encoding="utf-8") as f:
+    csv.writer(f).writerows(rows)
+
+with open("marks.csv", encoding="utf-8") as f:
+    for row in csv.DictReader(f):          # প্রতিটি সারি একটি dict
+        print(row["নাম"], row["নম্বর"])</code></pre>
+  <pre class="out">রিমা 88
+সজীব 76</pre>
+  <h3>JSON ফাইল</h3>
+  <pre><code class="py">import json
+
+settings = {"theme": "dark", "font_size": 16, "langs": ["bn", "en"]}
+with open("settings.json", "w", encoding="utf-8") as f:
+    json.dump(settings, f, indent=2, ensure_ascii=False)
+
+with open("settings.json", encoding="utf-8") as f:
+    data = json.load(f)
+print(data["langs"])     # ['bn', 'en']</code></pre>
+  <div class="quiz" data-ans="2">
+    <div class="q">ফাইলের আগের লেখা না মুছে শেষে নতুন লেখা যোগ করতে কোন মোড?</div>
+    <div class="opts"><button>"w"</button><button>"r"</button><button>"a"</button><button>"x"</button></div>
+    <div class="exp"><code>"a"</code> (append) মোড ফাইলের শেষে লেখে। <code>"w"</code> আগের সব মুছে ফেলে।</div>
+  </div>
+  <div class="quiz" data-ans="0">
+    <div class="q"><code>with open(...) as f:</code> ব্যবহারের প্রধান সুবিধা কী?</div>
+    <div class="opts"><button>ব্লক শেষে ফাইল স্বয়ংক্রিয়ভাবে বন্ধ হয়</button><button>ফাইল দ্রুত পড়া যায়</button><button>ফাইল এনক্রিপ্ট হয়</button><button>encoding লাগে না</button></div>
+    <div class="exp">with একটি context manager; ব্লক শেষ হলে (এরর হলেও) <code>f.close()</code> নিজে থেকে চলে।</div>
+  </div>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li>একটি টেক্সট ফাইলে কতটি লাইন, শব্দ ও অক্ষর আছে গুনুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">with open("demo.txt", encoding="utf-8") as f:
+    text = f.read()
+print(len(text.splitlines()), len(text.split()), len(text))</code></pre></details></li>
+    <li>ব্যবহারকারীর দেওয়া নামগুলো <code>names.txt</code>-এ যোগ করতে থাকুন, "q" দিলে থামুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">with open("names.txt", "a", encoding="utf-8") as f:
+    while (name := input("নাম (q দিয়ে বের হন): ")) != "q":
+        f.write(name + "\n")</code></pre></details></li>
+    <li>একটি ফাইল কপি করুন (পড়ে আরেকটিতে লিখে)।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">with open("src.txt", "rb") as src, open("dst.txt", "wb") as dst:
+    dst.write(src.read())
+# অথবা: import shutil; shutil.copy("src.txt", "dst.txt")</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li>মোড: r (পড়া), w (নতুন করে লেখা), a (যোগ), x (তৈরি), b (binary)।</li>
+    <li><code>read()</code>, <code>readline()</code>, <code>readlines()</code>, অথবা লাইন ধরে লুপ।</li>
+    <li>সবসময় <code>with</code> ও <code>encoding="utf-8"</code> ব্যবহার করুন।</li>
+    <li><code>os</code>/<code>pathlib</code> দিয়ে ফাইল-ফোল্ডার ম্যানেজ; <code>csv</code>, <code>json</code> দিয়ে স্ট্রাকচার্ড ডেটা।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  // virtual file
+  let content = 'প্রথম লাইন\n', exists = true, added = '';
+  const draw = () => { const fb = $('#fbox'); fb.classList.toggle('missing', !exists);
+    $('#fcon').innerHTML = exists ? (content ? esc(content.slice(0, content.length - added.length)) + (added ? `<span class="added">${esc(added)}</span>` : '') : '(খালি ফাইল)') : '(ফাইলটি নেই)';
+    $('#fsz').textContent = exists ? `${new Blob([content]).size} bytes` : '—';
+    fb.classList.remove('flash'); void fb.offsetWidth; fb.classList.add('flash'); };
+  const say = s => $('#fres').textContent = s;
+  $$('[data-m]').forEach(b => b.onclick = () => { const m = b.dataset.m, t = $('#ftxt').value + '\n'; added = '';
+    const code = m === 'del' ? 'os.remove("notes.txt")' : m === 'r' ? 'with open("notes.txt", "r") as f:\n    print(f.read())' : `with open("notes.txt", "${m}") as f:\n    f.write("${$('#ftxt').value}\\n")`;
+    if (m === 'w'){ const had = exists; content = t; added = t; exists = true; say(code + `\n\n✔ ${had ? '⚠️ আগের সব লেখা মুছে গেছে! ' : 'নতুন ফাইল তৈরি হলো। '}এখন শুধু নতুন লেখা আছে।`); }
+    else if (m === 'a'){ const had = exists; content = (exists ? content : '') + t; added = t; exists = true; say(code + `\n\n✔ ${had ? 'শেষে নতুন লাইন যোগ হলো, আগের লেখা ঠিক আছে।' : 'ফাইল ছিল না, তাই তৈরি করে লেখা হলো।'}`); }
+    else if (m === 'x'){ if (exists){ say(code + "\n\n❌ FileExistsError: [Errno 17] File exists: 'notes.txt'"); return; } content = t; added = t; exists = true; say(code + '\n\n✔ ফাইল ছিল না, তাই নতুন তৈরি হলো।'); }
+    else if (m === 'r'){ say(code + '\n\n' + (exists ? content || "''" : "❌ FileNotFoundError: [Errno 2] No such file or directory: 'notes.txt'")); return; }
+    else { if (!exists){ say(code + "\n\n❌ FileNotFoundError: ফাইলটি নেই"); return; } exists = false; content = ''; say(code + '\n\n🗑 ফাইল মুছে ফেলা হলো। এখন "r" দিয়ে খুললে এরর হবে।'); }
+    draw(); });
+  draw(); say('একটি বাটন চাপুন। তারপর "w" আর "a" এর পার্থক্য লক্ষ করুন।');
+  // pointer
+  const TXT = 'হ্যালো!\nপাইথন দিয়ে ফাইল পড়ছি।\nশুভকামনা!'; const C = [...TXT]; let pos = 0;
+  const bytePos = p => new Blob([C.slice(0, p).join('')]).size;
+  const pdraw = (from = pos) => { const show = c => c === '\n' ? '↵\n' : esc(c);
+    $('#ptr').innerHTML = C.slice(0, from).map(show).join('') + `<span class="rd">${C.slice(from, pos).map(show).join('')}</span><span class="cur"></span>` + C.slice(pos).map(show).join(''); };
+  const pr = s => $('#pres').textContent = s;
+  $$('[data-p]').forEach(b => b.onclick = () => { const a = b.dataset.p, from = pos; let r;
+    if (a === 'read5'){ pos = Math.min(C.length, pos + 5); r = `>>> f.read(5)\n${JSON.stringify(C.slice(from, pos).join(''))}`; }
+    else if (a === 'readline'){ let e = C.indexOf('\n', pos); e = e < 0 ? C.length : e + 1; pos = e; r = `>>> f.readline()\n${JSON.stringify(C.slice(from, pos).join(''))}`; }
+    else if (a === 'read'){ pos = C.length; r = `>>> f.read()\n${JSON.stringify(C.slice(from, pos).join(''))}${from === C.length ? '   # শেষে পৌঁছে গেছে, তাই খালি স্ট্রিং' : ''}`; }
+    else if (a === 'seek'){ pos = 0; r = '>>> f.seek(0)\n# কার্সর আবার শুরুতে'; }
+    else { r = `>>> f.tell()\n${bytePos(pos)}   # বাইট হিসেবে অবস্থান (বাংলা অক্ষর UTF-8 এ ৩ বাইট)`; }
+    pdraw(a === 'seek' || a === 'tell' ? pos : from); pr(r); });
+  pdraw(); pr('f = open("demo.txt", encoding="utf-8")   # কার্সর শুরুতে');
+});
+</script>
+</body>
+</html>

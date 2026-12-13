@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ১২: অ্যাডভান্সড পাইথন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<style>
+.wrapd{display:grid;place-items:center;margin:18px 0}
+.wrapd .w{border:3px dashed #7b4bc4;border-radius:18px;padding:12px 16px;text-align:center;position:relative;transition:all .5s}
+.wrapd .w > span{display:block;font:600 14px "JetBrains Mono",monospace;color:#7b4bc4;margin:2px 0}
+.wrapd .core{border:3px solid var(--blue);border-radius:14px;padding:12px 18px;font:600 15px "JetBrains Mono",monospace;background:var(--soft);margin:6px 0}
+.wrapd.go .w{box-shadow:0 0 0 6px color-mix(in srgb,#7b4bc4 25%,transparent)}
+.wrapd .step{opacity:.3;transition:opacity .3s}
+.wrapd .step.on{opacity:1;color:var(--green)}
+.mem2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:14px 0}
+@media(max-width:700px){.mem2{grid-template-columns:minmax(0,1fr)}}
+.mem2 .bar3{height:26px;border-radius:8px;background:var(--pan);overflow:hidden;margin:6px 0}
+.mem2 .bar3 i{display:block;height:100%;width:0;transition:width 1.5s ease}
+.next-grid a{text-decoration:none;color:inherit}
+.next-grid .card{transition:transform .2s}
+.next-grid .card:hover{transform:translateY(-4px)}
+.async-tl{position:relative;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.async-tl .lane{display:flex;align-items:center;gap:8px;margin:6px 0;font:13px "JetBrains Mono",monospace}
+.async-tl .lane b{width:90px;flex:none}
+.async-tl .track{flex:1;height:22px;background:var(--pan);border-radius:6px;position:relative}
+.async-tl .seg{position:absolute;top:0;height:100%;border-radius:6px;width:0;transition:width 1s linear}
+</style>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">@</div>
+  <h1>অ্যাডভান্সড পাইথন</h1>
+  <p>পেশাদার পাইথন কোডে যা প্রতিদিন দেখবেন: comprehension, iterator, generator, decorator, context manager, type hint, dataclass এবং async/await।</p>
+  <div class="chips"><span>Comprehension</span><span>Iterator</span><span>Generator</span><span>Decorator</span><span>Context Manager</span><span>Type Hints</span><span>dataclass</span><span>async</span></div>
+</header>
+
+<section class="topic" id="comp" data-toc="Comprehension">
+  <h2>১. Comprehension: এক লাইনে collection তৈরি</h2>
+  <p>গঠন: <code>[expression for item in iterable if condition]</code></p>
+  <div class="flow"><div class="node">for n in range(10)<br><small>প্রতিটি আইটেম</small></div><div class="arr">➜</div><div class="node y">if n % 2 == 0<br><small>ছাঁকনি</small></div><div class="arr">➜</div><div class="node g">n * n<br><small>রূপান্তর</small></div><div class="arr">➜</div><div class="node">[0, 4, 16, 36, 64]</div></div>
+  <pre><code class="py"># সাধারণ লুপ
+squares = []
+for n in range(10):
+    if n % 2 == 0:
+        squares.append(n * n)
+
+# একই কাজ comprehension দিয়ে
+squares = [n * n for n in range(10) if n % 2 == 0]
+
+labels = ["জোড়" if n % 2 == 0 else "বিজোড়" for n in range(4)]   # if-else সামনে
+matrix = [[i * j for j in range(1, 4)] for i in range(1, 4)]      # nested
+flat = [x for row in matrix for x in row]                         # 2D → 1D
+lengths = {w: len(w) for w in ["আম", "কাঁঠাল"]}                    # dict
+unique = {c for c in "banana"}                                     # set
+print(squares, labels, flat, lengths, unique, sep="\n")</code></pre>
+  <pre class="out">[0, 4, 16, 36, 64]
+['জোড়', 'বিজোড়', 'জোড়', 'বিজোড়']
+[1, 2, 3, 2, 4, 6, 3, 6, 9]
+{'আম': 2, 'কাঁঠাল': 6}
+{'b', 'a', 'n'}</pre>
+  <div class="tool">
+    <b>🧪 Comprehension বিল্ডার</b>
+    <div class="row"><code>[</code><select id="ce"><option value="n">n</option><option value="n*n">n * n</option><option value="n*10">n * 10</option><option value="-n">-n</option><option value="str(n)">str(n)</option></select><code>for n in range(</code><input id="cr" type="number" value="10" style="width:70px"><code>)</code><select id="cc"><option value="">(শর্ত নেই)</option><option value="n%2==0">if n % 2 == 0</option><option value="n%2==1">if n % 2 == 1</option><option value="n%3==0">if n % 3 == 0</option><option value="n>5">if n &gt; 5</option></select><code>]</code></div>
+    <div class="boxes" id="cbox"></div>
+    <div class="res" id="cres"></div>
+  </div>
+</section>
+
+<section class="topic" id="iter" data-toc="Iterator">
+  <h2>২. Iterator</h2>
+  <p>যে object থেকে একটি একটি করে মান নেওয়া যায় তা <b>iterator</b>। list, str, tuple, dict হলো <b>iterable</b>: <code>iter()</code> দিয়ে এগুলো থেকে iterator বানানো যায়, আর <code>next()</code> দিয়ে পরের মান। <code>for</code> লুপ ভেতরে ভেতরে ঠিক এটাই করে।</p>
+  <pre><code class="py">fruits = ("আম", "জাম")
+it = iter(fruits)
+print(next(it))    # আম
+print(next(it))    # জাম
+print(next(it))    # StopIteration এরর: আর কিছু নেই</code></pre>
+  <h3>নিজস্ব iterator class</h3>
+  <pre><code class="py">class Countdown:
+    def __init__(self, start):
+        self.n = start
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if self.n &lt;= 0:
+            raise StopIteration      # লুপ থামানোর সংকেত
+        self.n -= 1
+        return self.n + 1
+
+for x in Countdown(3):
+    print(x, end=" ")    # 3 2 1</code></pre>
+</section>
+
+<section class="topic" id="gen" data-toc="Generator ও yield">
+  <h2>৩. Generator ও yield</h2>
+  <p>Generator হলো iterator বানানোর সহজ উপায়। <code>return</code>-এর বদলে <code>yield</code> ব্যবহার করে। প্রতিটি <code>yield</code>-এ ফাংশন <b>থেমে যায় (pause)</b> এবং পরের <code>next()</code>-এ ঠিক সেখান থেকে <b>আবার চলে (resume)</b>। মান দরকার হলে তবেই তৈরি হয় (lazy), তাই মেমরি খুব কম লাগে।</p>
+  <div class="viz" data-title="yield এ থামা ও আবার চলা">
+<pre class="viz-src">def gen():
+    print("শুরু")
+    yield 1
+    print("আবার চলছে")
+    yield 2
+
+g = gen()
+a = next(g)
+b = next(g)</pre>
+<script type="application/json">[
+{"l":1,"n":"generator ফাংশন সংজ্ঞায়িত হলো।"},
+{"l":7,"v":{"g":"<generator object>"},"n":"gen() কল করলে কোড <b>চলে না</b>! শুধু একটি generator object তৈরি হয়।"},
+{"l":8,"n":"প্রথম next(g) → ফাংশন শুরু থেকে চলা শুরু।"},
+{"l":2,"o":"শুরু"},
+{"l":3,"n":"yield 1 → মান 1 ফেরত দিয়ে এখানেই <b>থেমে</b> গেল (local অবস্থা মনে রেখে)।"},
+{"l":8,"v":{"a":"1"},"n":"a = 1"},
+{"l":9,"n":"দ্বিতীয় next(g) → ঠিক yield 1 এর পরের লাইন থেকে <b>আবার চলা</b>।"},
+{"l":4,"o":"আবার চলছে"},
+{"l":5,"n":"yield 2 → আবার থামল।"},
+{"l":9,"v":{"b":"2"},"n":"b = 2। আরেকবার next(g) দিলে StopIteration হবে।"}
+]</script>
+  </div>
+  <pre><code class="py">def fibonacci(limit):
+    a, b = 0, 1
+    while a &lt; limit:
+        yield a
+        a, b = b, a + b
+
+print(list(fibonacci(50)))   # [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+
+# Generator expression: [] এর বদলে ()
+total = sum(x * x for x in range(1_000_000))   # লিস্ট তৈরি না করেই যোগ</code></pre>
+  <div class="tool">
+    <b>💾 মেমরি তুলনা: ১০ লক্ষ সংখ্যা</b>
+    <div class="mem2">
+      <div><code>[x for x in range(10**6)]</code><div class="bar3"><i id="m1" style="background:var(--red)"></i></div><small>list: ~8 MB (সব একসাথে মেমরিতে)</small></div>
+      <div><code>(x for x in range(10**6))</code><div class="bar3"><i id="m2" style="background:var(--green)"></i></div><small>generator: ~200 bytes (একটি একটি করে)</small></div>
+    </div>
+    <button id="mgo">তুলনা দেখাও</button>
+  </div>
+</section>
+
+<section class="topic" id="deco" data-toc="Decorator">
+  <h2>৪. Decorator</h2>
+  <p>পাইথনে ফাংশনও একটি object: ভেরিয়েবলে রাখা যায়, অন্য ফাংশনে পাঠানো যায়, ফাংশন থেকে ফেরত দেওয়া যায়। <b>Decorator</b> হলো এমন একটি ফাংশন যা অন্য ফাংশনকে "মোড়ক" দিয়ে মূল কোড না বদলেই নতুন ক্ষমতা যোগ করে। যেমন লগিং, সময় মাপা, লগইন চেক।</p>
+  <pre><code class="py">def shout(func):                 # decorator
+    def wrapper(*args, **kwargs):
+        print("⏩ আগে")
+        result = func(*args, **kwargs)
+        print("⏪ পরে")
+        return result
+    return wrapper
+
+@shout                           # মানে: greet = shout(greet)
+def greet(name):
+    print(f"হ্যালো {name}")
+
+greet("রুমানা")</code></pre>
+  <pre class="out">⏩ আগে
+হ্যালো রুমানা
+⏪ পরে</pre>
+  <div class="tool">
+    <b>🎁 Decorator মোড়ক অ্যানিমেশন</b>
+    <div class="wrapd" id="wd"><div class="w"><span>@shout → wrapper()</span><span class="step" data-s="0">① print("⏩ আগে")</span><div class="core">greet("রুমানা")<br><span class="step" data-s="1" style="font-size:13px">② হ্যালো রুমানা</span></div><span class="step" data-s="2">③ print("⏪ পরে")</span><span class="step" data-s="3">④ return result</span></div></div>
+    <button id="wgo">greet("রুমানা") কল করো</button>
+  </div>
+  <h3>বাস্তব উদাহরণ: সময় মাপার decorator</h3>
+  <pre><code class="py">import time
+from functools import wraps
+
+def timer(func):
+    @wraps(func)                 # মূল ফাংশনের নাম ও docstring রক্ষা করে
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        print(f"{func.__name__} সময় নিল {time.perf_counter() - start:.4f} সেকেন্ড")
+        return result
+    return wrapper
+
+@timer
+def slow_sum(n):
+    return sum(range(n))
+
+slow_sum(10_000_000)</code></pre>
+  <h3>আর্গুমেন্টসহ decorator</h3>
+  <pre><code class="py">def repeat(times):
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            for _ in range(times):
+                func(*args, **kwargs)
+        return wrapper
+    return decorator
+
+@repeat(3)
+def hi():
+    print("হাই!")
+hi()      # হাই! তিনবার</code></pre>
+  <div class="callout"><b>বিল্ট-ইন decorator</b>আপনি ইতিমধ্যে দেখেছেন: <code>@property</code>, <code>@classmethod</code>, <code>@staticmethod</code>। এছাড়া <code>@functools.lru_cache</code> দিয়ে ফাংশনের ফল মনে রাখা যায় (recursion অনেক দ্রুত হয়)।</div>
+</section>
+
+<section class="topic" id="ctx" data-toc="Context Manager">
+  <h2>৫. Context Manager (নিজের with)</h2>
+  <p><code>with</code> স্টেটমেন্ট যেকোনো object-এর সাথে কাজ করে যার <code>__enter__</code> ও <code>__exit__</code> মেথড আছে। রিসোর্স (ফাইল, ডেটাবেস কানেকশন, লক) নিরাপদে খোলা-বন্ধ করতে ব্যবহার হয়।</p>
+  <pre><code class="py">class Timer:
+    def __enter__(self):
+        import time
+        self.start = time.time()
+        print("টাইমার চালু")
+        return self
+    def __exit__(self, exc_type, exc, tb):   # এরর হলেও চলে
+        import time
+        print(f"সময়: {time.time() - self.start:.2f}s")
+
+with Timer():
+    sum(range(5_000_000))
+
+# সহজ পদ্ধতি: contextlib
+from contextlib import contextmanager
+
+@contextmanager
+def tag(name):
+    print(f"&lt;{name}&gt;")
+    yield                    # with ব্লক এখানে চলে
+    print(f"&lt;/{name}&gt;")
+
+with tag("h1"):
+    print("শিরোনাম")</code></pre>
+  <pre class="out">টাইমার চালু
+সময়: 0.08s
+&lt;h1&gt;
+শিরোনাম
+&lt;/h1&gt;</pre>
+</section>
+
+<section class="topic" id="types" data-toc="Type Hints ও dataclass">
+  <h2>৬. Type Hints ও dataclass</h2>
+  <p>Type hint কোড চালানোর সময় কিছু পরীক্ষা করে না, কিন্তু কোড পড়তে সহজ করে এবং VS Code বা <code>mypy</code> এর মতো টুল ভুল ধরতে পারে।</p>
+  <pre><code class="py">def greet(name: str, times: int = 1) -&gt; str:
+    return ("হ্যালো " + name + "! ") * times
+
+scores: list[int] = [90, 85]
+user: dict[str, str | None] = {"name": "রনি", "phone": None}
+
+from typing import Optional
+def find(uid: int) -&gt; Optional[str]:   # str অথবা None
+    return None</code></pre>
+  <h3>@dataclass: কম কোডে ডেটা class</h3>
+  <pre><code class="py">from dataclasses import dataclass, field
+
+@dataclass
+class Product:
+    name: str
+    price: float
+    qty: int = 0
+    tags: list[str] = field(default_factory=list)
+
+    def total(self) -&gt; float:
+        return self.price * self.qty
+
+p = Product("কলম", 10.5, 4)
+print(p)                 # __init__, __repr__, __eq__ নিজে তৈরি হয়ে যায়!
+print(p.total())</code></pre>
+  <pre class="out">Product(name='কলম', price=10.5, qty=4, tags=[])
+42.0</pre>
+</section>
+
+<section class="topic" id="func" data-toc="zip, any, all ও unpacking">
+  <h2>৭. দরকারি বিল্ট-ইন ও কৌশল</h2>
+  <pre><code class="py">names = ["রনি", "সুমি", "জয়"]
+marks = [80, 92, 75]
+for n, m in zip(names, marks):          # একসাথে দুটি লিস্টে লুপ
+    print(n, m)
+
+print(any(m &gt; 90 for m in marks))       # True: অন্তত একটি
+print(all(m &gt; 70 for m in marks))       # True: সবগুলো
+print(max(zip(marks, names)))           # (92, 'সুমি')
+
+first, *middle, last = [1, 2, 3, 4, 5]  # extended unpacking
+merged = {**{"a": 1}, **{"b": 2}}       # dict মেশানো
+combined = [*names, *"ab"]              # লিস্ট মেশানো
+
+from collections import Counter, defaultdict
+print(Counter("mississippi").most_common(2))   # [('i', 4), ('s', 4)]</code></pre>
+</section>
+
+<section class="topic" id="async" data-toc="async / await">
+  <h2>৮. async / await: একসাথে অনেক অপেক্ষা</h2>
+  <p>নেটওয়ার্ক বা ফাইলের মতো ধীর কাজে CPU বসে থাকে। <code>asyncio</code> দিয়ে একটি কাজ অপেক্ষার সময় অন্য কাজ চালানো যায় (concurrency)।</p>
+  <pre><code class="py">import asyncio
+
+async def download(name, sec):
+    print(f"{name} শুরু")
+    await asyncio.sleep(sec)       # অপেক্ষার সময় অন্য কাজ চলবে
+    print(f"{name} শেষ ({sec}s)")
+    return name
+
+async def main():
+    results = await asyncio.gather(
+        download("ছবি", 2), download("ভিডিও", 3), download("গান", 1)
+    )
+    print(results)
+
+asyncio.run(main())    # মোট সময় ~3s, ধারাবাহিকভাবে করলে লাগত 6s</code></pre>
+  <div class="tool">
+    <b>⏱ সময় তুলনা: ধারাবাহিক বনাম async</b>
+    <div class="async-tl" id="atl"></div>
+    <div class="row"><button id="aseq" class="ghost">ধারাবাহিক (6s)</button><button id="aasy">async gather (3s)</button><span class="res" id="ares" style="flex:1">একটি বাছুন</span></div>
+  </div>
+  <div class="quiz" data-ans="1">
+    <div class="q">একটি ফাংশনে <code>yield</code> থাকলে তাকে কল করলে কী ফেরত আসে?</div>
+    <div class="opts"><button>প্রথম yield এর মান</button><button>একটি generator object</button><button>None</button><button>একটি list</button></div>
+    <div class="exp">generator ফাংশন কল করলে কোড চলে না, শুধু generator object আসে। <code>next()</code> দিলে তবে চলা শুরু হয়।</div>
+  </div>
+  <div class="quiz" data-ans="2">
+    <div class="q"><code>@deco</code> লিখে <code>def f(): ...</code> করা আসলে কিসের সমান?</div>
+    <div class="opts"><button>deco = f(deco)</button><button>f = deco</button><button>f = deco(f)</button><button>f()(deco)</button></div>
+    <div class="exp">decorator সিনট্যাক্স শুধু একটি শর্টকাট: <code>f = deco(f)</code>।</div>
+  </div>
+</section>
+
+<section class="topic" id="next" data-toc="এরপর কী শিখবেন">
+  <h2>৯. এরপর কী শিখবেন?</h2>
+  <p>পাইথনের ভিত্তি শেষ! এখন আগ্রহ অনুযায়ী একটি পথ বেছে নিন:</p>
+  <div class="grid3 next-grid">
+    <div class="card">📊 <b>ডেটা সায়েন্স</b><br>NumPy → Pandas → Matplotlib/Seaborn → Jupyter</div>
+    <div class="card">🤖 <b>মেশিন লার্নিং ও AI</b><br>scikit-learn → PyTorch/TensorFlow → LLM API</div>
+    <div class="card">🌐 <b>ওয়েব ডেভেলপমেন্ট</b><br>Flask/FastAPI → Django → SQL ও ORM</div>
+    <div class="card">⚙️ <b>অটোমেশন</b><br>requests, BeautifulSoup, Selenium, openpyxl</div>
+    <div class="card">🧪 <b>টেস্টিং ও মান</b><br>pytest, mypy, ruff/black, git</div>
+    <div class="card">🧠 <b>DSA</b><br>সর্টিং, সার্চিং, স্ট্যাক, কিউ, গ্রাফ: LeetCode/Codeforces-এ চর্চা</div>
+  </div>
+  <div class="summary"><h3>পুরো কোর্সের সারসংক্ষেপ</h3><ul>
+    <li>Comprehension: <code>[f(x) for x in it if cond]</code>।</li>
+    <li>Iterator: <code>__iter__</code>/<code>__next__</code>; Generator: <code>yield</code>, lazy ও মেমরি-সাশ্রয়ী।</li>
+    <li>Decorator: <code>f = deco(f)</code>, ফাংশনে নতুন আচরণ যোগ।</li>
+    <li>Context manager: <code>__enter__</code>/<code>__exit__</code> অথবা <code>@contextmanager</code>।</li>
+    <li>Type hint ও <code>@dataclass</code> কোডকে পরিষ্কার করে।</li>
+    <li><code>async</code>/<code>await</code>: I/O কাজে concurrency।</li>
+  </ul></div>
+  <div class="callout tip"><b>অভিনন্দন! 🎉</b>নিয়মিত ছোট ছোট প্রজেক্ট বানান: ক্যালকুলেটর, টু-ডু অ্যাপ, কুইজ গেম, ফাইল অর্গানাইজার, ওয়েদার অ্যাপ (API দিয়ে)। কোড লিখতে লিখতেই প্রোগ্রামার হওয়া যায়।</div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  // comprehension builder
+  const cb = () => { const e = $('#ce').value, c = $('#cc').value; let n = Math.max(0, Math.min(30, parseInt($('#cr').value) || 0));
+    const F = {n: x => x, 'n*n': x => x * x, 'n*10': x => x * 10, '-n': x => -x, 'str(n)': x => `'${x}'`}, C = {'': () => true, 'n%2==0': x => x % 2 === 0, 'n%2==1': x => x % 2 === 1, 'n%3==0': x => x % 3 === 0, 'n>5': x => x > 5};
+    const all = [...Array(n).keys()], res = all.filter(C[c]).map(F[e]);
+    $('#cbox').innerHTML = all.map(x => `<div class="bx ${C[c](x) ? 'hl' : ''}" style="opacity:${C[c](x) ? 1 : .35}"><small>n=${x}</small><b>${C[c](x) ? esc(String(F[e](x))) : '✗'}</b></div>`).join('');
+    $('#cbox').classList.remove('anim'); void $('#cbox').offsetWidth; $('#cbox').classList.add('anim');
+    const ex = e.replace('n*n', 'n * n').replace('n*10', 'n * 10'), cn = c ? ' ' + $('#cc').selectedOptions[0].text : '';
+    $('#cres').textContent = `>>> [${ex} for n in range(${n})${cn}]\n[${res.join(', ')}]`; };
+  ['#ce', '#cc', '#cr'].forEach(s => $(s).oninput = cb); cb();
+  // memory
+  $('#mgo').onclick = () => { $('#m1').style.width = '0'; $('#m2').style.width = '0'; setTimeout(() => { $('#m1').style.width = '100%'; $('#m2').style.width = '0.5%'; }, 50); };
+  // decorator
+  $('#wgo').onclick = () => { const w = $('#wd'), st = $$('.step', w); st.forEach(s => s.classList.remove('on')); w.classList.add('go'); let i = 0;
+    const t = setInterval(() => { if (i >= st.length){ clearInterval(t); w.classList.remove('go'); return; } st[i++].classList.add('on'); }, 700); };
+  // async timeline
+  const J = [['ছবি', 2, '#3166c4'], ['ভিডিও', 3, '#7b4bc4'], ['গান', 1, '#159a5b']];
+  $('#atl').innerHTML = J.map(([n]) => `<div class="lane"><b>${n}</b><div class="track"><div class="seg"></div></div></div>`).join('') + '<div class="lane"><b>সময় →</b><div style="flex:1;display:flex;justify-content:space-between;color:var(--mute)"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span><span>6s</span></div></div>';
+  let at = [];
+  const run = seq => { at.forEach(clearTimeout); at = []; const segs = $$('#atl .seg'); let t0 = 0;
+    segs.forEach((s, i) => { s.style.transition = 'none'; s.style.width = '0'; s.style.background = J[i][2]; s.style.left = (seq ? t0 : 0) / 6 * 100 + '%'; if (seq) t0 += J[i][1]; });
+    void segs[0].offsetWidth; let start = 0;
+    segs.forEach((s, i) => { const d = J[i][1], delay = seq ? start : 0; if (seq) start += d;
+      at.push(setTimeout(() => { s.style.transition = `width ${d * .6}s linear`; s.style.width = d / 6 * 100 + '%'; }, delay * 600)); });
+    const total = seq ? 6 : 3; $('#ares').textContent = '⏳ চলছে...';
+    at.push(setTimeout(() => $('#ares').textContent = `✔ মোট সময় ${total} সেকেন্ড ${seq ? '(একটির পর একটি)' : '(সবচেয়ে লম্বা কাজের সমান)'}`, total * 600 + 100)); };
+  $('#aseq').onclick = () => run(true); $('#aasy').onclick = () => run(false);
+});
+</script>
+</body>
+</html>

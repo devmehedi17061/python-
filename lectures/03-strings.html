@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ৩: স্ট্রিং</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">"str"</div>
+  <h1>স্ট্রিং (Strings)</h1>
+  <p>টেক্সট নিয়ে কাজ: স্ট্রিং তৈরি, ইনডেক্স ও স্লাইসিং, বদলানো, জোড়া লাগানো, f-string দিয়ে ফরম্যাট করা, escape character এবং দরকারি মেথড।</p>
+  <div class="chips"><span>Indexing</span><span>Slicing</span><span>Modify</span><span>Concatenate</span><span>f-string</span><span>Escape</span><span>Methods</span></div>
+</header>
+
+<section class="topic" id="basics" data-toc="স্ট্রিং তৈরি">
+  <h2>১. স্ট্রিং তৈরি</h2>
+  <p>সিঙ্গেল <code>'...'</code> বা ডাবল <code>"..."</code> কোটের ভেতরে লেখা টেক্সটই স্ট্রিং। দুটোই একই জিনিস।</p>
+  <pre><code class="py">a = "হ্যালো"
+b = 'হ্যালো'
+c = "সে বলল 'চলো যাই'"     # ভেতরে অন্য ধরনের কোট দেওয়া যায়
+poem = """আমার সোনার বাংলা,
+আমি তোমায় ভালোবাসি।"""     # তিন কোটে একাধিক লাইন
+print(c)
+print(poem)</code></pre>
+  <pre class="out">সে বলল 'চলো যাই'
+আমার সোনার বাংলা,
+আমি তোমায় ভালোবাসি।</pre>
+</section>
+
+<section class="topic" id="index" data-toc="ইনডেক্স ও লুপ">
+  <h2>২. স্ট্রিং হলো অক্ষরের সারি (Indexing)</h2>
+  <p>স্ট্রিংয়ের প্রতিটি অক্ষরের একটি নম্বর (index) আছে। গণনা শুরু হয় <b>0</b> থেকে। শেষ থেকে গুনতে negative index (<code>-1</code> মানে শেষ অক্ষর)।</p>
+  <div class="boxes" id="pyBoxes"></div>
+  <pre><code class="py">s = "PYTHON"
+print(s[0])     # P
+print(s[3])     # H
+print(s[-1])    # N  (শেষ অক্ষর)
+print(len(s))   # 6  (মোট অক্ষর)</code></pre>
+  <h3>লুপ চালিয়ে প্রতিটি অক্ষর</h3>
+  <div class="viz" data-title="for লুপ দিয়ে স্ট্রিংয়ের অক্ষর পড়া">
+<pre class="viz-src">word = "CAT"
+for ch in word:
+    print(ch)
+print("শেষ")</pre>
+<script type="application/json">[
+{"l":1,"v":{"word":"'CAT'"},"n":"স্ট্রিং তৈরি হলো, ইনডেক্স 0=C, 1=A, 2=T।"},
+{"l":2,"v":{"ch":"'C'"},"n":"প্রথম ঘুরে <b>ch</b> = word[0] = 'C'"},
+{"l":3,"o":"C","n":"ছাপা হলো C"},
+{"l":2,"v":{"ch":"'A'"},"n":"পরের ঘুরে ch = 'A'"},
+{"l":3,"o":"A","n":"ছাপা হলো A"},
+{"l":2,"v":{"ch":"'T'"},"n":"শেষ ঘুরে ch = 'T'"},
+{"l":3,"o":"T","n":"ছাপা হলো T"},
+{"l":2,"n":"আর কোনো অক্ষর নেই, লুপ শেষ।"},
+{"l":4,"o":"শেষ","n":"লুপের বাইরের লাইন চলল।"}
+]</script>
+  </div>
+  <h3>কোনো শব্দ আছে কিনা: in</h3>
+  <pre><code class="py">txt = "পাইথন শেখা সহজ"
+print("সহজ" in txt)        # True
+print("কঠিন" not in txt)    # True</code></pre>
+</section>
+
+<section class="topic" id="slice" data-toc="স্লাইসিং">
+  <h2>৩. স্লাইসিং (Slicing)</h2>
+  <p>স্ট্রিংয়ের একটি অংশ কেটে নিতে <code>s[start:end:step]</code> ব্যবহার হয়। <b>start ইনডেক্স অন্তর্ভুক্ত, end ইনডেক্স বাদ।</b></p>
+  <div class="tbl"><table>
+    <tr><th>কোড</th><th>মানে</th><th>"Hello, World!" থেকে ফল</th></tr>
+    <tr><td><code>s[2:5]</code></td><td>২ থেকে ৪ নম্বর পর্যন্ত</td><td><code>llo</code></td></tr>
+    <tr><td><code>s[:5]</code></td><td>শুরু থেকে ৪ পর্যন্ত</td><td><code>Hello</code></td></tr>
+    <tr><td><code>s[7:]</code></td><td>৭ থেকে শেষ পর্যন্ত</td><td><code>World!</code></td></tr>
+    <tr><td><code>s[-6:-1]</code></td><td>negative index দিয়ে</td><td><code>World</code></td></tr>
+    <tr><td><code>s[::2]</code></td><td>এক ঘর পর পর</td><td><code>Hlo ol!</code></td></tr>
+    <tr><td><code>s[::-1]</code></td><td>উল্টো করে</td><td><code>!dlroW ,olleH</code></td></tr>
+  </table></div>
+  <div class="tool">
+    <b>✂️ লাইভ স্লাইসার: মান বদলে দেখুন কোন অক্ষরগুলো বাছাই হচ্ছে</b>
+    <div class="row"><label>s =</label><input id="ss" value="Hello, World!" style="flex:1"></div>
+    <div class="row"><label>s[</label><input id="s1" placeholder="start" style="width:80px" value="0"><b>:</b><input id="s2" placeholder="end" style="width:80px" value="5"><b>:</b><input id="s3" placeholder="step" style="width:80px" value=""><label>]</label></div>
+    <div class="boxes" id="sliceBoxes" style="gap:4px"></div>
+    <div class="res" id="sres"></div>
+  </div>
+  <div class="quiz" data-ans="1">
+    <div class="q"><code>"BANGLADESH"[3:7]</code> এর ফল কী?</div>
+    <div class="opts"><button>NGLA</button><button>GLAD</button><button>GLADE</button><button>ANGL</button></div>
+    <div class="exp">ইনডেক্স 3=G, 4=L, 5=A, 6=D। 7 বাদ যায়। তাই ফল <b>GLAD</b>।</div>
+  </div>
+</section>
+
+<section class="topic" id="modify" data-toc="স্ট্রিং বদলানো">
+  <h2>৪. স্ট্রিং বদলানো (Modify)</h2>
+  <div class="callout yel"><b>Strings are immutable</b>স্ট্রিং একবার তৈরি হলে তার ভেতরের অক্ষর বদলানো যায় না (<code>s[0] = "J"</code> এরর দেবে)। মেথডগুলো সবসময় <b>নতুন স্ট্রিং</b> ফেরত দেয়, মূলটি অপরিবর্তিত থাকে।</div>
+  <pre><code class="py">a = "  Hello, World!  "
+print(a.upper())          # বড় হাতের
+print(a.lower())          # ছোট হাতের
+print(a.strip())          # দুই পাশের space বাদ
+print(a.replace("H", "J"))
+print(a.strip().split(","))   # কমা দিয়ে ভাগ করে list
+print(a)                  # মূলটি আগের মতোই</code></pre>
+  <pre class="out">  HELLO, WORLD!
+  hello, world!
+Hello, World!
+  Jello, World!
+['Hello', ' World!']
+  Hello, World!  </pre>
+</section>
+
+<section class="topic" id="concat" data-toc="জোড়া ও ফরম্যাট">
+  <h2>৫. জোড়া লাগানো ও ফরম্যাটিং</h2>
+  <h3>Concatenation: + দিয়ে</h3>
+  <pre><code class="py">first = "রহিম"
+last = "উদ্দিন"
+full = first + " " + last
+print(full)
+print("হা" * 3)       # পুনরাবৃত্তি</code></pre>
+  <pre class="out">রহিম উদ্দিন
+হাহাহা</pre>
+  <div class="callout warn"><b>str + int চলবে না</b><code>"বয়স " + 25</code> লিখলে <code>TypeError</code>। সমাধান: <code>str(25)</code> অথবা নিচের f-string।</div>
+  <h3>f-string (সবচেয়ে আধুনিক ও সহজ)</h3>
+  <p>স্ট্রিংয়ের আগে <code>f</code> লিখে ভেতরে <code>{ }</code> এর মধ্যে ভেরিয়েবল বা যেকোনো expression বসানো যায়।</p>
+  <pre><code class="py">name = "নাদিয়া"
+age = 21
+price = 59.5
+print(f"আমার নাম {name}, বয়স {age}")
+print(f"আগামী বছর বয়স হবে {age + 1}")
+print(f"দাম: {price:.2f} টাকা")      # দশমিকের পর ২ ঘর
+print(f"{1234567:,}")               # হাজার কমা
+print(f"[{name:&gt;10}]")              # ডানে সাজানো, ১০ ঘর
+print(f"{'নাম' if age &gt; 18 else 'শিশু'}")</code></pre>
+  <pre class="out">আমার নাম নাদিয়া, বয়স 21
+আগামী বছর বয়স হবে 22
+দাম: 59.50 টাকা
+1,234,567
+[    নাদিয়া]
+নাম</pre>
+  <div class="tbl"><table>
+    <tr><th>ফরম্যাট কোড</th><th>উদাহরণ</th><th>ফল</th></tr>
+    <tr><td><code>:.2f</code></td><td><code>f"{3.14159:.2f}"</code></td><td><code>3.14</code></td></tr>
+    <tr><td><code>:,</code></td><td><code>f"{50000:,}"</code></td><td><code>50,000</code></td></tr>
+    <tr><td><code>:%</code></td><td><code>f"{0.75:.0%}"</code></td><td><code>75%</code></td></tr>
+    <tr><td><code>:&lt;10 :&gt;10 :^10</code></td><td><code>f"{'hi':^6}"</code></td><td><code>␣␣hi␣␣</code></td></tr>
+    <tr><td><code>:05d</code></td><td><code>f"{42:05d}"</code></td><td><code>00042</code></td></tr>
+    <tr><td><code>=</code> (ডিবাগ)</td><td><code>f"{age=}"</code></td><td><code>age=21</code></td></tr>
+  </table></div>
+  <p>পুরনো পদ্ধতি <code>format()</code>-ও জানা দরকার: <code>"নাম {}, বয়স {}".format(name, age)</code></p>
+  <div class="tool">
+    <b>🧪 f-string প্লেগ্রাউন্ড</b>
+    <div class="row"><label>price =</label><input id="fp" value="1234.5678" style="width:140px">
+      <select id="ff"><option value=":.2f">:.2f</option><option value=":,.2f">:,.2f</option><option value=":.0f">:.0f</option><option value=":10.1f">:10.1f</option><option value=":e">:e</option><option value=":.1%">:.1%</option></select></div>
+    <div class="res" id="fres"></div>
+  </div>
+</section>
+
+<section class="topic" id="escape" data-toc="Escape character">
+  <h2>৬. Escape Characters</h2>
+  <p>স্ট্রিংয়ের ভেতরে এমন কিছু লিখতে, যা সরাসরি লেখা যায় না, ব্যাকস্ল্যাশ <code>\</code> ব্যবহার হয়।</p>
+  <div class="tbl"><table>
+    <tr><th>কোড</th><th>ফল</th></tr>
+    <tr><td><code>\'</code> / <code>\"</code></td><td>কোট চিহ্ন</td></tr>
+    <tr><td><code>\\</code></td><td>একটি ব্যাকস্ল্যাশ</td></tr>
+    <tr><td><code>\n</code></td><td>নতুন লাইন</td></tr>
+    <tr><td><code>\t</code></td><td>ট্যাব</td></tr>
+  </table></div>
+  <pre><code class="py">print("সে বলল \"হ্যালো\"")
+print("লাইন ১\nলাইন ২")
+print("নাম:\tরনি")
+print(r"C:\new\test")    # r = raw string, \ কে সাধারণ অক্ষর ধরে</code></pre>
+  <pre class="out">সে বলল "হ্যালো"
+লাইন ১
+লাইন ২
+নাম:	রনি
+C:\new\test</pre>
+</section>
+
+<section class="topic" id="methods" data-toc="স্ট্রিং মেথড">
+  <h2>৭. দরকারি স্ট্রিং মেথড</h2>
+  <div class="tbl"><table>
+    <tr><th>মেথড</th><th>কাজ</th><th>উদাহরণ → ফল</th></tr>
+    <tr><td><code>upper()</code> / <code>lower()</code></td><td>বড়/ছোট হাতের</td><td><code>"Hi".upper()</code> → <code>HI</code></td></tr>
+    <tr><td><code>title()</code> / <code>capitalize()</code></td><td>শব্দের প্রথম অক্ষর বড়</td><td><code>"hi there".title()</code> → <code>Hi There</code></td></tr>
+    <tr><td><code>strip()</code></td><td>দুই পাশের space বাদ</td><td><code>" a ".strip()</code> → <code>a</code></td></tr>
+    <tr><td><code>replace(a, b)</code></td><td>a কে b দিয়ে বদল</td><td><code>"aaa".replace("a","b")</code> → <code>bbb</code></td></tr>
+    <tr><td><code>split(sep)</code></td><td>ভাগ করে list</td><td><code>"a,b".split(",")</code> → <code>['a','b']</code></td></tr>
+    <tr><td><code>sep.join(list)</code></td><td>list জোড়া লাগায়</td><td><code>"-".join(["a","b"])</code> → <code>a-b</code></td></tr>
+    <tr><td><code>find(x)</code></td><td>x এর ইনডেক্স (না পেলে -1)</td><td><code>"hello".find("l")</code> → <code>2</code></td></tr>
+    <tr><td><code>count(x)</code></td><td>x কতবার আছে</td><td><code>"banana".count("a")</code> → <code>3</code></td></tr>
+    <tr><td><code>startswith()</code> / <code>endswith()</code></td><td>শুরু/শেষ মেলে কিনা</td><td><code>"file.py".endswith(".py")</code> → <code>True</code></td></tr>
+    <tr><td><code>isdigit()</code> / <code>isalpha()</code></td><td>সব সংখ্যা/অক্ষর কিনা</td><td><code>"123".isdigit()</code> → <code>True</code></td></tr>
+    <tr><td><code>zfill(n)</code></td><td>সামনে 0 বসিয়ে n ঘর</td><td><code>"7".zfill(3)</code> → <code>007</code></td></tr>
+  </table></div>
+  <div class="tool">
+    <b>🧪 মেথড টেস্টার</b>
+    <div class="row"><input id="ms" value="  Python is Fun  " style="flex:1">
+      <select id="mm"><option>upper()</option><option>lower()</option><option>title()</option><option>strip()</option><option>split()</option><option>replace("Fun", "Easy")</option><option>count("n")</option><option>find("is")</option><option>len()</option><option>[::-1]</option><option>isdigit()</option></select></div>
+    <div class="res" id="mres"></div>
+  </div>
+  <div class="quiz" data-ans="2">
+    <div class="q"><code>"-".join(["২০২৬", "১২", "১৩"])</code> এর ফল কী?</div>
+    <div class="opts"><button>['২০২৬-১২-১৩']</button><button>২০২৬১২১৩</button><button>২০২৬-১২-১৩</button><button>এরর</button></div>
+    <div class="exp"><code>join()</code> লিস্টের উপাদানগুলোর মাঝে "-" বসিয়ে একটি স্ট্রিং বানায়।</div>
+  </div>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li>একটি শব্দ palindrome কিনা দেখুন (যেমন "madam")।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">w = "madam"
+print(w == w[::-1])   # True</code></pre></details></li>
+    <li><code>"rahim@gmail.com"</code> থেকে ইউজারনেম ও ডোমেইন আলাদা করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">email = "rahim@gmail.com"
+user, domain = email.split("@")
+print(user, domain)</code></pre></details></li>
+    <li>একটি বাক্যে কতটি শব্দ আছে গুনুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">s = "পাইথন শেখা খুবই মজার"
+print(len(s.split()))   # 4</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li>ইনডেক্স 0 থেকে শুরু, negative ইনডেক্স শেষ থেকে।</li>
+    <li><code>s[start:end:step]</code>: end বাদ যায়; <code>[::-1]</code> উল্টো।</li>
+    <li>স্ট্রিং immutable, মেথড নতুন স্ট্রিং দেয়।</li>
+    <li>ফরম্যাটিংয়ের সেরা উপায় f-string: <code>f"{x:.2f}"</code>।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  const S = 'PYTHON';
+  $('#pyBoxes').innerHTML = [...S].map((c, i) => `<div class="bx"><small>${i}</small><b>${c}</b><small class="neg">${i - S.length}</small></div>`).join('');
+  // slicer
+  const num = v => v.trim() === '' ? null : parseInt(v, 10);
+  const slice = () => {
+    const s = [...$('#ss').value]; const n = s.length;
+    let a = num($('#s1').value), b = num($('#s2').value), st = num($('#s3').value) ?? 1;
+    const cs = $('#s3').value.trim() ? `:${st}` : '';
+    if (st === 0 || Number.isNaN(st)){ $('#sres').textContent = 'ValueError: slice step cannot be zero'; return; }
+    const norm = (x, d) => { if (x === null || Number.isNaN(x)) return d; if (x < 0) x += n; return st > 0 ? Math.min(Math.max(x, 0), n) : Math.min(Math.max(x, -1), n - 1); };
+    const A = norm(a, st > 0 ? 0 : n - 1), B = norm(b, st > 0 ? n : -1);
+    const pick = []; if (st > 0) for (let i = A; i < B; i += st) pick.push(i); else for (let i = A; i > B; i += st) pick.push(i);
+    $('#sliceBoxes').innerHTML = s.map((c, i) => `<div class="bx ${pick.includes(i) ? 'hl' : ''}"><small>${i}</small><b>${c === ' ' ? '␣' : esc(c)}</b><small class="neg">${i - n}</small></div>`).join('');
+    $('#sres').textContent = `>>> s[${$('#s1').value.trim()}:${$('#s2').value.trim()}${cs}]\n'${pick.map(i => s[i]).join('')}'`;
+  };
+  ['#ss', '#s1', '#s2', '#s3'].forEach(id => $(id).oninput = slice); slice();
+  // f-string
+  const fs = () => { const v = parseFloat($('#fp').value), f = $('#ff').value; let r;
+    if (Number.isNaN(v)) r = 'ValueError';
+    else if (f === ':.2f') r = v.toFixed(2);
+    else if (f === ':,.2f') r = v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    else if (f === ':.0f') r = v.toFixed(0);
+    else if (f === ':10.1f') r = v.toFixed(1).padStart(10);
+    else if (f === ':e') r = v.toExponential(6).replace(/e([+-])(\d)$/, 'e$10$2');
+    else r = (v * 100).toFixed(1) + '%';
+    $('#fres').textContent = `>>> f"{price${f}}"\n'${r}'`; };
+  $('#fp').oninput = fs; $('#ff').onchange = fs; fs();
+  // methods
+  const ms = () => { const s = $('#ms').value, m = $('#mm').value; let r;
+    const q = x => `'${x}'`;
+    switch (m){
+      case 'upper()': r = q(s.toUpperCase()); break;
+      case 'lower()': r = q(s.toLowerCase()); break;
+      case 'title()': r = q(s.toLowerCase().replace(/(^|[^a-zA-Z])([a-z])/g, (_, p, c) => p + c.toUpperCase())); break;
+      case 'strip()': r = q(s.trim()); break;
+      case 'split()': r = '[' + s.trim().split(/\s+/).filter(Boolean).map(q).join(', ') + ']'; break;
+      case 'replace("Fun", "Easy")': r = q(s.split('Fun').join('Easy')); break;
+      case 'count("n")': r = String(s.split('n').length - 1); break;
+      case 'find("is")': r = String(s.indexOf('is')); break;
+      case 'len()': r = String([...s].length); break;
+      case '[::-1]': r = q([...s].reverse().join('')); break;
+      case 'isdigit()': r = /^\d+$/.test(s) ? 'True' : 'False'; break;
+    }
+    const call = m === 'len()' ? `len(s)` : m.startsWith('[') ? `s${m}` : `s.${m}`;
+    $('#mres').textContent = `>>> ${call}\n${r}`; };
+  $('#ms').oninput = ms; $('#mm').onchange = ms; ms();
+});
+</script>
+</body>
+</html>

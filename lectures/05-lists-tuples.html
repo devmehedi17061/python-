@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ৫: লিস্ট ও টাপল</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<style>
+#lp .boxes{min-height:90px}
+#lp .bx.enter b{animation:pop .4s ease}
+#lp .bx.leave{animation:leave .35s ease forwards}
+@keyframes leave{to{transform:translateY(30px) scale(.5);opacity:0}}
+.cmp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(max-width:700px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cmp div{border-radius:12px;padding:12px;text-align:center;color:#fff;font-weight:600}
+.cmp div code{background:rgba(255,255,255,.2);color:#fff;display:block;margin:6px 0}
+.cmp small{display:block;font-weight:400;opacity:.92;line-height:1.5}
+</style>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">[ ]</div>
+  <h1>লিস্ট ও টাপল</h1>
+  <p>একাধিক মান একসাথে রাখার জন্য পাইথনের চারটি collection আছে। এই লেকচারে সবচেয়ে বেশি ব্যবহৃত List এবং তার "অপরিবর্তনীয়" ভাই Tuple।</p>
+  <div class="chips"><span>Access</span><span>Change</span><span>Add</span><span>Remove</span><span>Loop</span><span>Sort</span><span>Copy</span><span>Tuple</span><span>Unpack</span></div>
+</header>
+
+<section class="topic" id="collections" data-toc="চার ধরনের Collection">
+  <h2>১. পাইথনের চার Collection</h2>
+  <div class="cmp">
+    <div style="background:#3166c4">List<code>[1, 2, 2]</code><small>ক্রমানুসারে<br>বদলানো যায়<br>ডুপ্লিকেট চলে</small></div>
+    <div style="background:#7b4bc4">Tuple<code>(1, 2, 2)</code><small>ক্রমানুসারে<br>বদলানো যায় না<br>ডুপ্লিকেট চলে</small></div>
+    <div style="background:#159a5b">Set<code>{1, 2}</code><small>ক্রম নেই<br>আইটেম বদলানো যায় না*<br>ডুপ্লিকেট নয়</small></div>
+    <div style="background:#c47a14">Dict<code>{"a": 1}</code><small>key: value জোড়া<br>বদলানো যায়<br>ডুপ্লিকেট key নয়</small></div>
+  </div>
+  <p class="small">*Set-এ নতুন আইটেম যোগ বা বাদ দেওয়া যায়, তবে বিদ্যমান আইটেম পাল্টানো যায় না। Set ও Dict পরের লেকচারে।</p>
+</section>
+
+<section class="topic" id="list" data-toc="লিস্ট তৈরি ও অ্যাক্সেস">
+  <h2>২. লিস্ট তৈরি ও অ্যাক্সেস</h2>
+  <pre><code class="py">fruits = ["আপেল", "কলা", "চেরি", "আম", "কমলা"]
+mixed = [1, "হ্যালো", 3.5, True]      # ভিন্ন টাইপ একসাথে চলে
+empty = []
+nums = list(range(1, 6))              # [1, 2, 3, 4, 5]
+
+print(fruits[0])       # আপেল
+print(fruits[-1])      # কমলা
+print(fruits[1:3])     # ['কলা', 'চেরি']
+print(len(fruits))     # 5
+print("আম" in fruits)  # True</code></pre>
+  <div class="boxes" id="fBoxes"></div>
+</section>
+
+<section class="topic" id="playground" data-toc="লিস্ট প্লেগ্রাউন্ড">
+  <h2>৩. আইটেম যোগ, বাদ ও বদল</h2>
+  <div class="grid2">
+    <div><h4>যোগ করা</h4>
+<pre><code class="py">nums = [10, 20]
+nums.append(30)        # শেষে: [10, 20, 30]
+nums.insert(1, 15)     # ইনডেক্স 1-এ: [10, 15, 20, 30]
+nums.extend([40, 50])  # আরেকটি লিস্ট জুড়ে</code></pre></div>
+    <div><h4>বাদ দেওয়া</h4>
+<pre><code class="py">nums.remove(15)   # মান ধরে প্রথমটি বাদ
+x = nums.pop()    # শেষেরটি বাদ ও ফেরত
+nums.pop(0)       # ইনডেক্স ধরে বাদ
+del nums[0]       # ইনডেক্স ধরে মুছে ফেলা
+nums.clear()      # সব খালি</code></pre></div>
+  </div>
+  <h4>বদলানো</h4>
+  <pre><code class="py">fruits = ["আপেল", "কলা", "চেরি"]
+fruits[1] = "পেয়ারা"              # ['আপেল', 'পেয়ারা', 'চেরি']
+fruits[0:2] = ["আম", "জাম"]       # রেঞ্জ বদল</code></pre>
+  <div class="tool" id="lp">
+    <b>🧪 লিস্ট প্লেগ্রাউন্ড: বাটন চেপে দেখুন লিস্ট কিভাবে বদলায়</b>
+    <div class="row"><label>মান:</label><input id="lv" value="7" style="width:80px"><label>ইনডেক্স:</label><input id="li" value="1" style="width:70px"></div>
+    <div class="row">
+      <button data-op="append">append(মান)</button><button data-op="insert">insert(ইনডেক্স, মান)</button><button data-op="pop" class="ghost">pop()</button><button data-op="popi" class="ghost">pop(ইনডেক্স)</button><button data-op="remove" class="ghost">remove(মান)</button><button data-op="sort" class="ghost">sort()</button><button data-op="reverse" class="ghost">reverse()</button><button data-op="clear" class="ghost">clear()</button>
+    </div>
+    <div class="boxes" id="lpBoxes"></div>
+    <div class="res" id="lpRes"></div>
+  </div>
+</section>
+
+<section class="topic" id="loop" data-toc="লিস্টে লুপ">
+  <h2>৪. লিস্টে লুপ চালানো</h2>
+  <pre><code class="py">fruits = ["আপেল", "কলা", "চেরি"]
+for f in fruits:                    # সরাসরি আইটেম
+    print(f)
+
+for i in range(len(fruits)):        # ইনডেক্স দিয়ে
+    print(i, fruits[i])
+
+for i, f in enumerate(fruits, 1):   # ইনডেক্স + আইটেম একসাথে
+    print(f"{i}. {f}")</code></pre>
+  <pre class="out">আপেল
+কলা
+চেরি
+0 আপেল
+1 কলা
+2 চেরি
+1. আপেল
+2. কলা
+3. চেরি</pre>
+  <h3>List Comprehension (এক লাইনে নতুন লিস্ট)</h3>
+  <pre><code class="py">nums = [1, 2, 3, 4, 5, 6]
+squares = [n ** 2 for n in nums]            # [1, 4, 9, 16, 25, 36]
+evens = [n for n in nums if n % 2 == 0]     # [2, 4, 6]</code></pre>
+  <div class="viz" data-title="সংখ্যার যোগফল ও সবচেয়ে বড় সংখ্যা খোঁজা">
+<pre class="viz-src">marks = [72, 85, 64]
+total = 0
+best = marks[0]
+for m in marks:
+    total += m
+    if m &gt; best:
+        best = m
+print(total, best)</pre>
+<script type="application/json">[
+{"l":1,"v":{"marks":"[72, 85, 64]"},"n":"তিনটি নম্বরের লিস্ট।"},
+{"l":2,"v":{"total":"0"},"n":"যোগফল রাখার জন্য total = 0"},
+{"l":3,"v":{"best":"72"},"n":"প্রথমটিকেই আপাতত সর্বোচ্চ ধরে নিলাম।"},
+{"l":4,"v":{"m":"72"},"n":"প্রথম ঘুর: m = 72"},
+{"l":5,"v":{"total":"72"},"n":"total = 0 + 72"},
+{"l":6,"n":"72 &gt; 72? না।"},
+{"l":4,"v":{"m":"85"},"n":"দ্বিতীয় ঘুর: m = 85"},
+{"l":5,"v":{"total":"157"},"n":"total = 72 + 85 = 157"},
+{"l":6,"n":"85 &gt; 72? <b>হ্যাঁ</b>"},
+{"l":7,"v":{"best":"85"},"n":"best হালনাগাদ হলো 85"},
+{"l":4,"v":{"m":"64"},"n":"তৃতীয় ঘুর: m = 64"},
+{"l":5,"v":{"total":"221"},"n":"total = 157 + 64 = 221"},
+{"l":6,"n":"64 &gt; 85? না।"},
+{"l":8,"o":"221 85","n":"লুপ শেষ। ফলাফল: যোগফল 221, সর্বোচ্চ 85। (বিল্ট-ইন: sum(marks), max(marks))"}
+]</script>
+  </div>
+</section>
+
+<section class="topic" id="sort" data-toc="সর্ট, কপি ও জোড়া">
+  <h2>৫. সর্ট, কপি ও জোড়া লাগানো</h2>
+  <pre><code class="py">nums = [5, 2, 9, 1]
+nums.sort()                    # [1, 2, 5, 9]   মূল লিস্ট বদলায়
+nums.sort(reverse=True)        # [9, 5, 2, 1]
+names = ["rina", "Arif", "bob"]
+names.sort(key=str.lower)      # বড়-ছোট হাতের পার্থক্য উপেক্ষা
+words = ["কলা", "আম", "আনারস"]
+print(sorted(words, key=len))  # sorted() নতুন লিস্ট দেয়, মূলটি অপরিবর্তিত</code></pre>
+  <h3>⚠️ কপি করার ফাঁদ</h3>
+  <p><code>b = a</code> লিখলে নতুন লিস্ট তৈরি হয় না; দুটি নাম একই লিস্টকে নির্দেশ করে। একটিতে বদল করলে অন্যটিতেও দেখা যায়!</p>
+  <div class="viz" data-title="b = a বনাম a.copy()">
+<pre class="viz-src">a = [1, 2, 3]
+b = a
+c = a.copy()
+a.append(4)
+print(a)
+print(b)
+print(c)</pre>
+<script type="application/json">[
+{"l":1,"v":{"a":"→ [1, 2, 3]  (#L1)"},"n":"মেমরিতে একটি লিস্ট (ধরি এর ঠিকানা #L1)।"},
+{"l":2,"v":{"b":"→ [1, 2, 3]  (#L1)"},"n":"b একই লিস্ট #L1-কে নির্দেশ করে। কপি হয়নি!"},
+{"l":3,"v":{"c":"→ [1, 2, 3]  (#L2)"},"n":"copy() নতুন একটি লিস্ট #L2 বানাল।"},
+{"l":4,"v":{"a":"→ [1, 2, 3, 4]  (#L1)","b":"→ [1, 2, 3, 4]  (#L1)"},"n":"#L1 লিস্টে 4 যোগ হলো, তাই <b>a ও b দুটোতেই</b> দেখা যাবে।"},
+{"l":5,"o":"[1, 2, 3, 4]"},
+{"l":6,"o":"[1, 2, 3, 4]","n":"b-ও বদলে গেছে, কারণ এটি একই লিস্ট।"},
+{"l":7,"o":"[1, 2, 3]","n":"c আলাদা কপি, তাই অপরিবর্তিত। ✔"}
+]</script>
+  </div>
+  <p>কপি করার উপায়: <code>a.copy()</code>, <code>list(a)</code>, <code>a[:]</code>। নেস্টেড লিস্টের জন্য <code>copy.deepcopy(a)</code>।</p>
+  <h3>জোড়া লাগানো</h3>
+  <pre><code class="py">l1 = ["a", "b"]
+l2 = [1, 2]
+print(l1 + l2)     # ['a', 'b', 1, 2]
+print(l2 * 3)      # [1, 2, 1, 2, 1, 2]</code></pre>
+  <h3>সব লিস্ট মেথড</h3>
+  <div class="tbl"><table>
+    <tr><th>মেথড</th><th>কাজ</th></tr>
+    <tr><td><code>append(x)</code></td><td>শেষে যোগ</td></tr>
+    <tr><td><code>insert(i, x)</code></td><td>নির্দিষ্ট জায়গায় যোগ</td></tr>
+    <tr><td><code>extend(iter)</code></td><td>আরেকটি collection জোড়া</td></tr>
+    <tr><td><code>remove(x)</code></td><td>মান ধরে প্রথমটি বাদ</td></tr>
+    <tr><td><code>pop(i)</code></td><td>ইনডেক্স ধরে বাদ ও ফেরত (ডিফল্ট শেষেরটি)</td></tr>
+    <tr><td><code>clear()</code></td><td>সব বাদ</td></tr>
+    <tr><td><code>index(x)</code></td><td>x এর প্রথম ইনডেক্স</td></tr>
+    <tr><td><code>count(x)</code></td><td>x কতবার আছে</td></tr>
+    <tr><td><code>sort()</code> / <code>reverse()</code></td><td>সাজানো / উল্টানো</td></tr>
+    <tr><td><code>copy()</code></td><td>অগভীর কপি</td></tr>
+  </table></div>
+  <div class="quiz" data-ans="1">
+    <div class="q"><code>x = [1, 2, 3]; y = x; y.append(9); print(len(x))</code> কত ছাপবে?</div>
+    <div class="opts"><button>3</button><button>4</button><button>এরর</button><button>9</button></div>
+    <div class="exp">y ও x একই লিস্ট, তাই y-তে যোগ করলে x-এর দৈর্ঘ্যও 4।</div>
+  </div>
+</section>
+
+<section class="topic" id="tuple" data-toc="টাপল">
+  <h2>৬. টাপল (Tuple)</h2>
+  <p>টাপল লিস্টের মতোই ক্রমানুসারে সাজানো, কিন্তু <b>অপরিবর্তনীয় (immutable)</b>। একবার তৈরি করলে আইটেম যোগ, বাদ বা বদলানো যায় না। এজন্য এটি দ্রুত ও নিরাপদ; যেমন স্থানাঙ্ক, তারিখ, কনফিগারেশন।</p>
+  <pre><code class="py">point = (3, 5)
+colors = ("লাল", "সবুজ", "নীল")
+single = ("আম",)        # একটি আইটেম হলে কমা আবশ্যক!
+not_tuple = ("আম")      # এটি শুধু str
+print(type(single), type(not_tuple))
+print(colors[1], colors[-1], colors[0:2])</code></pre>
+  <pre class="out">&lt;class 'tuple'&gt; &lt;class 'str'&gt;
+সবুজ নীল ('লাল', 'সবুজ')</pre>
+  <h3>টাপল "বদলানোর" কৌশল</h3>
+  <pre><code class="py">t = ("a", "b", "c")
+# t[0] = "z"   → TypeError: 'tuple' object does not support item assignment
+tmp = list(t)       # লিস্টে রূপান্তর
+tmp[0] = "z"
+t = tuple(tmp)      # আবার টাপল
+print(t)            # ('z', 'b', 'c')</code></pre>
+  <h3>Unpacking</h3>
+  <pre><code class="py">fruits = ("আপেল", "কলা", "চেরি", "আম", "লিচু")
+first, second, *rest = fruits
+print(first)    # আপেল
+print(second)   # কলা
+print(rest)     # ['চেরি', 'আম', 'লিচু']   (* বাকি সব একটি লিস্টে)</code></pre>
+  <p>টাপলের মাত্র দুটি মেথড: <code>count(x)</code> এবং <code>index(x)</code>।</p>
+  <div class="quiz" data-ans="2">
+    <div class="q">নিচের কোনটি একটি tuple?</div>
+    <div class="opts"><button>(5)</button><button>[5]</button><button>(5,)</button><button>{5}</button></div>
+    <div class="exp">এক আইটেমের টাপলে শেষে কমা দিতে হয়: <code>(5,)</code>। <code>(5)</code> শুধু বন্ধনীর ভেতরে int।</div>
+  </div>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li>একটি লিস্ট থেকে ডুপ্লিকেট বাদ দিন কিন্তু ক্রম ঠিক রাখুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">nums = [3, 1, 3, 2, 1]
+unique = []
+for n in nums:
+    if n not in unique:
+        unique.append(n)
+print(unique)   # [3, 1, 2]</code></pre></details></li>
+    <li>দ্বিতীয় বৃহত্তম সংখ্যা বের করুন।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">nums = [40, 10, 90, 70, 90]
+print(sorted(set(nums))[-2])   # 70</code></pre></details></li>
+    <li>লিস্টকে দুই ভাগে ভাগ করুন: জোড় ও বিজোড়।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">nums = range(1, 11)
+even = [n for n in nums if n % 2 == 0]
+odd = [n for n in nums if n % 2]
+print(even, odd)</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li>লিস্ট <code>[ ]</code> mutable; টাপল <code>( )</code> immutable।</li>
+    <li>যোগ: append/insert/extend; বাদ: remove/pop/del/clear।</li>
+    <li><code>sort()</code> মূল লিস্ট বদলায়, <code>sorted()</code> নতুন লিস্ট দেয়।</li>
+    <li><code>b = a</code> কপি নয়, <code>a.copy()</code> ব্যবহার করুন।</li>
+    <li>এক আইটেমের টাপল: <code>("x",)</code>।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  const F = ["আপেল", "কলা", "চেরি", "আম", "কমলা"];
+  $('#fBoxes').innerHTML = F.map((f, i) => `<div class="bx"><small>${i}</small><b>${f}</b><small class="neg">${i - F.length}</small></div>`).join('');
+  // playground
+  let L = [3, 8, 1], last = new Set([0, 1, 2]);
+  const fmt = v => typeof v === 'string' ? `'${v}'` : v;
+  const draw = (hl = [], msg = '') => {
+    $('#lpBoxes').innerHTML = L.length ? L.map((v, i) => `<div class="bx ${hl.includes(i) ? 'hl enter' : ''}"><small>${i}</small><b>${esc(String(v))}</b></div>`).join('') : '<span style="color:var(--mute)">[]  খালি লিস্ট</span>';
+    $('#lpRes').textContent = msg + `\nnums = [${L.map(fmt).join(', ')}]`;
+  };
+  const val = () => { const v = $('#lv').value.trim(); return /^-?\d+(\.\d+)?$/.test(v) ? +v : v; };
+  $$('#lp [data-op]').forEach(b => b.onclick = () => {
+    const op = b.dataset.op, v = val(), i = parseInt($('#li').value, 10);
+    try {
+      switch (op){
+        case 'append': if (L.length >= 12) throw 'প্লেগ্রাউন্ডে সর্বোচ্চ ১২টি'; L.push(v); draw([L.length - 1], `>>> nums.append(${fmt(v)})`); break;
+        case 'insert': { if (L.length >= 12) throw 'প্লেগ্রাউন্ডে সর্বোচ্চ ১২টি'; let k = isNaN(i) ? 0 : i; if (k < 0) k = Math.max(0, L.length + k); k = Math.min(k, L.length); L.splice(k, 0, v); draw([k], `>>> nums.insert(${i}, ${fmt(v)})`); break; }
+        case 'pop': if (!L.length) throw 'IndexError: pop from empty list'; { const x = L.pop(); draw([], `>>> nums.pop()\n${fmt(x)}`); } break;
+        case 'popi': { let k = isNaN(i) ? -1 : i; if (k < 0) k += L.length; if (k < 0 || k >= L.length) throw 'IndexError: pop index out of range'; const x = L.splice(k, 1)[0]; draw([], `>>> nums.pop(${i})\n${fmt(x)}`); break; }
+        case 'remove': { const k = L.findIndex(x => x === v); if (k < 0) throw `ValueError: list.remove(x): ${fmt(v)} not in list`; L.splice(k, 1); draw([], `>>> nums.remove(${fmt(v)})`); break; }
+        case 'sort': if (L.some(x => typeof x !== typeof L[0])) throw "TypeError: '<' not supported between instances of 'str' and 'int'"; L.sort((a, b) => a < b ? -1 : a > b ? 1 : 0); draw(L.map((_, k) => k), '>>> nums.sort()'); break;
+        case 'reverse': L.reverse(); draw(L.map((_, k) => k), '>>> nums.reverse()'); break;
+        case 'clear': L = []; draw([], '>>> nums.clear()'); break;
+      }
+    } catch (e) { draw([], '❌ ' + e); }
+  });
+  draw([], '# একটি বাটন চাপুন');
+});
+</script>
+</body>
+</html>

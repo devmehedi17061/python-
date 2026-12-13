@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লেকচার ৭: কন্ডিশন ও লুপ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<style>
+.ladder{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.ladder div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-family:"JetBrains Mono","Hind Siliguri",monospace;transition:all .35s}
+.ladder div.chk{border-color:var(--blue);background:var(--soft)}
+.ladder div.no{opacity:.45;text-decoration:line-through}
+.ladder div.yes{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--card));transform:scale(1.03)}
+.stars{font:18px/1.25 "JetBrains Mono",monospace;white-space:pre;background:var(--code-bg);color:var(--yel);padding:14px;border-radius:12px;min-height:60px;overflow-x:auto}
+</style>
+</head>
+<body data-page="lecture">
+<main>
+<header class="lhead"><div class="float">if</div>
+  <h1>কন্ডিশন ও লুপ</h1>
+  <p>প্রোগ্রামকে সিদ্ধান্ত নিতে শেখানো (if/elif/else, match) আর একই কাজ বারবার করানো (while, for, range)। প্রোগ্রামিংয়ের প্রাণ এই অংশ।</p>
+  <div class="chips"><span>if</span><span>elif</span><span>else</span><span>match</span><span>while</span><span>for</span><span>break</span><span>continue</span><span>range</span></div>
+</header>
+
+<section class="topic" id="if" data-toc="if / elif / else">
+  <h2>১. if ... elif ... else</h2>
+  <div class="flow">
+    <div class="node y">শর্ত?</div><div class="arr">➜ True</div><div class="node g">if ব্লক চলে</div>
+  </div>
+  <div class="flow" style="margin-top:-6px"><div class="node y" style="visibility:hidden">শর্ত?</div><div class="arr">➜ False</div><div class="node">elif / else দেখে</div></div>
+  <pre><code class="py">marks = 72
+if marks &gt;= 80:
+    print("A+")
+elif marks &gt;= 70:
+    print("A")
+elif marks &gt;= 60:
+    print("A-")
+else:
+    print("চেষ্টা চালিয়ে যাও")</code></pre>
+  <pre class="out">A</pre>
+  <p>উপর থেকে নিচে শর্ত পরীক্ষা হয়। <b>প্রথম যে শর্ত True হয় শুধু সেই ব্লক চলে</b>, বাকিগুলো আর দেখা হয় না।</p>
+  <div class="tool">
+    <b>🎯 গ্রেড ক্যালকুলেটর: নম্বর দিয়ে দেখুন কোন শর্তে মিলছে</b>
+    <div class="row"><label>marks =</label><input type="range" id="gm" min="0" max="100" value="72" style="flex:1"><b id="gmv" style="font:700 22px 'JetBrains Mono';min-width:44px">72</b><button id="gplay">ধাপে ধাপে দেখাও</button></div>
+    <div class="ladder" id="glad"></div>
+  </div>
+  <h3>সংক্ষিপ্ত রূপ (Short Hand)</h3>
+  <pre><code class="py">a, b = 10, 4
+if a &gt; b: print("a বড়")                     # এক লাইনে
+status = "জোড়" if a % 2 == 0 else "বিজোড়"    # ternary operator
+print(status)</code></pre>
+  <h3>নেস্টেড if, and/or এবং pass</h3>
+  <pre><code class="py">age, has_ticket = 20, True
+if age &gt;= 18:
+    if has_ticket:
+        print("প্রবেশ করুন")
+    else:
+        print("টিকিট কিনুন")
+if age &gt; 60 or age &lt; 5:
+    pass        # ফাঁকা ব্লক রাখতে pass (পরে কোড লিখব)</code></pre>
+</section>
+
+<section class="topic" id="match" data-toc="match ... case">
+  <h2>২. match ... case (Python 3.10+)</h2>
+  <p>অনেকগুলো <code>elif</code> লেখার বদলে একটি মানকে বিভিন্ন pattern-এর সাথে মেলানো যায়। অন্য ভাষার <code>switch</code>-এর মতো, তবে আরও শক্তিশালী।</p>
+  <pre><code class="py">day = 5
+match day:
+    case 6 | 7:
+        print("সাপ্তাহিক ছুটি")
+    case 1 | 2 | 3 | 4 | 5:
+        print("কাজের দিন")
+    case _:
+        print("ভুল দিন")          # _ মানে বাকি সব (default)
+
+command = ["move", 10, 20]
+match command:
+    case ["move", x, y]:
+        print(f"({x}, {y}) এ যাও")  # pattern থেকে মান বের করা
+    case ["quit"]:
+        print("বন্ধ")
+    case [cmd, *_] if cmd.startswith("j"):   # guard শর্ত
+        print("jump জাতীয় কিছু")</code></pre>
+  <pre class="out">কাজের দিন
+(10, 20) এ যাও</pre>
+</section>
+
+<section class="topic" id="while" data-toc="while লুপ">
+  <h2>৩. while লুপ</h2>
+  <p>শর্ত যতক্ষণ <code>True</code> থাকে ততক্ষণ ব্লকটি বারবার চলে। শর্তের ভেরিয়েবল বদলাতে ভুলবেন না, নইলে <b>অসীম লুপ</b> হবে!</p>
+  <div class="viz" data-title="while লুপে কাউন্টডাউন">
+<pre class="viz-src">i = 3
+while i &gt; 0:
+    print(i)
+    i -= 1
+print("শুরু! 🚀")</pre>
+<script type="application/json">[
+{"l":1,"v":{"i":"3"},"n":"i = 3"},
+{"l":2,"n":"3 &gt; 0? <b>True</b> → ভেতরে যাও"},
+{"l":3,"o":"3"},
+{"l":4,"v":{"i":"2"},"n":"i কমে 2"},
+{"l":2,"n":"2 &gt; 0? <b>True</b>"},
+{"l":3,"o":"2"},
+{"l":4,"v":{"i":"1"}},
+{"l":2,"n":"1 &gt; 0? <b>True</b>"},
+{"l":3,"o":"1"},
+{"l":4,"v":{"i":"0"},"n":"i এখন 0"},
+{"l":2,"n":"0 &gt; 0? <b>False</b> → লুপ থেকে বের হও"},
+{"l":5,"o":"শুরু! 🚀","n":"লুপের পরের লাইন।"}
+]</script>
+  </div>
+  <h3>break, continue ও else</h3>
+  <pre><code class="py">i = 0
+while i &lt; 10:
+    i += 1
+    if i == 3:
+        continue      # এই ঘুরের বাকি অংশ বাদ, পরের ঘুরে যাও
+    if i == 6:
+        break         # লুপ থেকে পুরোপুরি বের হও
+    print(i, end=" ")
+else:
+    print("এটি চলবে না, কারণ break হয়েছে")</code></pre>
+  <pre class="out">1 2 4 5 </pre>
+  <div class="callout"><b>লুপের else</b>লুপ স্বাভাবিকভাবে শেষ হলে (break ছাড়া) <code>else</code> ব্লক চলে। খোঁজাখুঁজির কাজে দারুণ: "পেলাম না" বোঝাতে।</div>
+  <h3>বাস্তব উদাহরণ: সঠিক পাসওয়ার্ড না দেওয়া পর্যন্ত</h3>
+  <pre><code class="py">tries = 0
+while True:
+    pw = input("পাসওয়ার্ড: ")
+    tries += 1
+    if pw == "python123":
+        print("লগইন সফল")
+        break
+    if tries == 3:
+        print("৩ বার ভুল! অ্যাকাউন্ট লক")
+        break</code></pre>
+</section>
+
+<section class="topic" id="for" data-toc="for লুপ ও range">
+  <h2>৪. for লুপ ও range()</h2>
+  <p><code>for</code> লুপ যেকোনো sequence (list, tuple, str, dict, set, range) এর প্রতিটি আইটেমের উপর একবার করে চলে।</p>
+  <pre><code class="py">for fruit in ["আম", "জাম", "কাঁঠাল"]:
+    print(fruit)
+for ch in "হাই":
+    print(ch)</code></pre>
+  <h3>range(start, stop, step)</h3>
+  <p>সংখ্যার ক্রম তৈরি করে। <b>stop অন্তর্ভুক্ত নয়</b>। শুধু একটি সংখ্যা দিলে 0 থেকে শুরু।</p>
+  <div class="tool">
+    <b>🔢 range ভিজ্যুয়ালাইজার</b>
+    <div class="row"><label>range(</label><input id="r1" value="2" style="width:70px">,<input id="r2" value="15" style="width:70px">,<input id="r3" value="3" style="width:70px"><label>)</label></div>
+    <div class="boxes" id="rBoxes"></div>
+    <div class="res" id="rres"></div>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>কোড</th><th>ফল</th></tr>
+    <tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td></tr>
+    <tr><td><code>range(2, 6)</code></td><td>2, 3, 4, 5</td></tr>
+    <tr><td><code>range(0, 10, 2)</code></td><td>0, 2, 4, 6, 8</td></tr>
+    <tr><td><code>range(5, 0, -1)</code></td><td>5, 4, 3, 2, 1</td></tr>
+  </table></div>
+  <h3>নেস্টেড লুপ: গুণের নামতা ও প্যাটার্ন</h3>
+  <pre><code class="py">for i in range(1, 4):
+    for j in range(1, 4):
+        print(f"{i}×{j}={i*j}", end="\t")
+    print()   # প্রতিটি সারির পর নতুন লাইন</code></pre>
+  <pre class="out">1×1=1	1×2=2	1×3=3
+2×1=2	2×2=4	2×3=6
+3×1=3	3×2=6	3×3=9	</pre>
+  <div class="tool">
+    <b>⭐ প্যাটার্ন জেনারেটর (নেস্টেড লুপ)</b>
+    <div class="row"><label>n =</label><input type="range" id="sn" min="1" max="9" value="5"><b id="snv">5</b>
+      <select id="st"><option value="tri">ত্রিভুজ</option><option value="pyr">পিরামিড</option><option value="inv">উল্টো ত্রিভুজ</option><option value="num">সংখ্যা ত্রিভুজ</option></select></div>
+    <div class="grid2"><div class="codebox"><pre id="scode"></pre></div><div class="stars" id="sout"></div></div>
+  </div>
+  <div class="quiz" data-ans="1">
+    <div class="q"><code>for i in range(1, 10, 3): print(i, end=" ")</code> কী ছাপবে?</div>
+    <div class="opts"><button>1 3 6 9</button><button>1 4 7</button><button>1 4 7 10</button><button>3 6 9</button></div>
+    <div class="exp">1 থেকে শুরু, ৩ করে বাড়ে: 1, 4, 7। পরেরটি 10, যা stop (10) এর সমান তাই বাদ।</div>
+  </div>
+  <div class="quiz" data-ans="2">
+    <div class="q">একটি লুপে <code>break</code> হলে লুপের <code>else</code> ব্লকের কী হয়?</div>
+    <div class="opts"><button>সবসময় চলে</button><button>দুবার চলে</button><button>চলে না</button><button>এরর হয়</button></div>
+    <div class="exp">লুপের else শুধু তখনই চলে যখন লুপ break ছাড়া স্বাভাবিকভাবে শেষ হয়।</div>
+  </div>
+</section>
+
+<section class="topic" id="practice" data-toc="অনুশীলনী">
+  <h2>অনুশীলনী</h2>
+  <ol class="ex">
+    <li>১ থেকে ১০০ পর্যন্ত FizzBuzz: ৩ দিয়ে বিভাজ্য হলে Fizz, ৫ দিয়ে Buzz, দুটো দিয়ে FizzBuzz।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">for n in range(1, 101):
+    if n % 15 == 0:
+        print("FizzBuzz")
+    elif n % 3 == 0:
+        print("Fizz")
+    elif n % 5 == 0:
+        print("Buzz")
+    else:
+        print(n)</code></pre></details></li>
+    <li>একটি সংখ্যা মৌলিক (prime) কিনা বের করুন (for-else ব্যবহার করে)।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">n = 29
+if n &lt; 2:
+    print("মৌলিক নয়")
+else:
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            print("মৌলিক নয়")
+            break
+    else:
+        print("মৌলিক")</code></pre></details></li>
+    <li>একটি সংখ্যার অঙ্কগুলোর যোগফল while দিয়ে বের করুন (যেমন 1234 → 10)।
+      <details class="sol"><summary>সমাধান</summary><pre><code class="py">n, s = 1234, 0
+while n &gt; 0:
+    s += n % 10
+    n //= 10
+print(s)</code></pre></details></li>
+  </ol>
+  <div class="summary"><h3>সারসংক্ষেপ</h3><ul>
+    <li>if/elif/else: প্রথম True শর্তের ব্লকই চলে।</li>
+    <li><code>x if শর্ত else y</code> এক লাইনের সিদ্ধান্ত।</li>
+    <li>match-case: pattern matching, <code>_</code> হলো default।</li>
+    <li>while: শর্তভিত্তিক; for: sequence ভিত্তিক।</li>
+    <li><code>break</code> লুপ থামায়, <code>continue</code> পরের ঘুরে যায়, লুপের <code>else</code> break না হলে চলে।</li>
+    <li><code>range(start, stop, step)</code>-এ stop বাদ।</li>
+  </ul></div>
+</section>
+</main>
+<script>
+document.addEventListener('lecture-ready', () => {
+  const G = [['marks >= 80', 80, 'A+'], ['marks >= 70', 70, 'A'], ['marks >= 60', 60, 'A-'], ['marks >= 50', 50, 'B'], ['marks >= 40', 40, 'C'], ['else', -1, 'F']];
+  const lad = $('#glad'); lad.innerHTML = G.map(([c, , g], i) => `<div><span>${i === 0 ? 'if' : c === 'else' ? '' : 'elif'} ${c}:</span><span>print("${g}")</span></div>`).join('');
+  const rows = $$('div', lad);
+  const instant = () => { const m = +$('#gm').value; $('#gmv').textContent = m; const k = G.findIndex(g => m >= g[1]);
+    rows.forEach((r, i) => { r.className = i < k ? 'no' : i === k ? 'yes' : ''; }); };
+  let tm;
+  $('#gplay').onclick = () => { clearTimeout(tm); const m = +$('#gm').value, k = G.findIndex(g => m >= g[1]); rows.forEach(r => r.className = ''); let i = 0;
+    const step = () => { if (i > k) return; rows[i].className = 'chk'; tm = setTimeout(() => { rows[i].className = i === k ? 'yes' : 'no'; i++; tm = setTimeout(step, 250); }, 600); };
+    step(); };
+  $('#gm').oninput = instant; instant();
+  // range
+  const rg = () => { const a = parseInt($('#r1').value), b = parseInt($('#r2').value), c = $('#r3').value.trim() === '' ? 1 : parseInt($('#r3').value);
+    if ([a, b, c].some(Number.isNaN) || c === 0){ $('#rres').textContent = c === 0 ? 'ValueError: range() arg 3 must not be zero' : 'পূর্ণসংখ্যা দিন'; $('#rBoxes').innerHTML = ''; return; }
+    const out = []; for (let i = a; c > 0 ? i < b : i > b; i += c){ out.push(i); if (out.length > 40) break; }
+    $('#rBoxes').innerHTML = out.slice(0, 40).map((v, i) => `<div class="bx" style="animation-delay:${i * .06}s"><small>#${i}</small><b>${v}</b></div>`).join('') || '<span style="color:var(--mute)">খালি range: একটিও সংখ্যা নেই</span>';
+    $('#rBoxes').classList.remove('anim'); void $('#rBoxes').offsetWidth; $('#rBoxes').classList.add('anim');
+    $('#rres').textContent = `>>> list(range(${a}, ${b}, ${c}))\n[${out.slice(0, 40).join(', ')}${out.length > 40 ? ', ...' : ''}]\n# ${b} নিজে অন্তর্ভুক্ত নয়`; };
+  ['#r1', '#r2', '#r3'].forEach(i => $(i).oninput = rg); rg();
+  // stars
+  const P = {
+    tri: [n => `for i in range(1, ${n}+1):\n    print("* " * i)`, n => Array.from({length:n}, (_, i) => '* '.repeat(i + 1)).join('\n')],
+    pyr: [n => `for i in range(1, ${n}+1):\n    print(" " * (${n}-i) + "* " * i)`, n => Array.from({length:n}, (_, i) => ' '.repeat(n - i - 1) + '* '.repeat(i + 1)).join('\n')],
+    inv: [n => `for i in range(${n}, 0, -1):\n    print("* " * i)`, n => Array.from({length:n}, (_, i) => '* '.repeat(n - i)).join('\n')],
+    num: [n => `for i in range(1, ${n}+1):\n    for j in range(1, i+1):\n        print(j, end=" ")\n    print()`, n => Array.from({length:n}, (_, i) => Array.from({length:i + 1}, (_, j) => j + 1).join(' ')).join('\n')]
+  };
+  let at;
+  const st = () => { const n = +$('#sn').value, t = $('#st').value; $('#snv').textContent = n; $('#scode').innerHTML = highlight(P[t][0](n));
+    const lines = P[t][1](n).split('\n'); let k = 0; clearInterval(at); $('#sout').textContent = '';
+    at = setInterval(() => { if (k >= lines.length) return clearInterval(at); $('#sout').textContent += (k ? '\n' : '') + lines[k++]; }, 140); };
+  $('#sn').oninput = st; $('#st').onchange = st; st();
+});
+</script>
+</body>
+</html>
